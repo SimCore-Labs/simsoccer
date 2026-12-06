@@ -25,15 +25,27 @@ Parameters:
     AllowedPattern: '^pl-[0-9a-f]+$'
   InstanceType:
     Type: String
-    Description: Fixed-performance host size
-    Default: m7i.2xlarge
+    Description: Host size; t4g.large prioritizes the approximate 80 USD monthly budget
+    Default: t4g.large
     AllowedValues:
       - m7i.2xlarge
       - m7i.xlarge
+      - t3.large
+      - t4g.large
   UbuntuAmi:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
-    Description: Canonical Ubuntu 24.04 amd64 EBS gp3 AMI parameter
-    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+    Description: Canonical Ubuntu 24.04 ARM64 EBS gp3 AMI parameter
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id
+
+Conditions:
+  UsesCreditBasedInstance:
+    Fn::Or:
+      - Fn::Equals:
+          - !Ref InstanceType
+          - t3.large
+      - Fn::Equals:
+          - !Ref InstanceType
+          - t4g.large
 
 Resources:
   HostRole:
@@ -105,7 +117,7 @@ Resources:
     Type: AWS::EC2::Instance
     Metadata:
       com.aws.cloudformation.Context:
-        why: runs the complete Compose stack and colocated PostgreSQL/Redis; fixed-performance size avoids burst-credit surprises
+        why: runs the Compose stack and colocated PostgreSQL/Redis; T-series uses standard CPU credits to cap cost but has less sustained CPU capacity
         must:
           - Keep the root EBS volume encrypted and retained with the host
           - Require IMDSv2 and keep its container hop limit at 2
@@ -119,6 +131,11 @@ Resources:
     Properties:
       ImageId: !Ref UbuntuAmi
       InstanceType: !Ref InstanceType
+      CreditSpecification:
+        Fn::If:
+          - UsesCreditBasedInstance
+          - CPUCredits: standard
+          - !Ref AWS::NoValue
       IamInstanceProfile: !Ref HostInstanceProfile
       SubnetId: !Ref PublicSubnetId
       SecurityGroupIds:

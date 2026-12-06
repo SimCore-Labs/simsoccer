@@ -20,22 +20,30 @@ authenticated transport.
 
 ## Suggested AWS host and monthly estimate
 
-For the whole stack on one host, use an On-Demand Linux `m7i.2xlarge` in
-`eu-north-1` (8 vCPU, 32 GiB RAM) with a 200 GiB encrypted gp3 EBS volume.
-M7i is a fixed-performance general-purpose family, which suits the continuously
-running simulation and colocated PostgreSQL better than a burstable instance.
-The smaller `m7i.xlarge` (4 vCPU, 16 GiB) is a lower-cost starting option, but
-has less headroom when simulation, database work, and site traffic overlap.
-Benchmark after launch; no instance size guarantees capacity without measured
-traffic.
+The budget-sized selection is `t4g.large` in `eu-north-1` (2 vCPU, 8 GiB RAM)
+with a 200 GiB encrypted gp3 EBS volume. It is ARM64 and uses standard CPU-credit
+mode to avoid surplus-credit charges; sustained CPU demand can be throttled.
+The existing application images must be rebuilt for ARM64 before they can run
+on this host. This is a low-traffic starting point, not a measured capacity
+guarantee for the simulation and colocated database.
 
-Using AWS's regional On-Demand price list published 2026-12-03 and a standard
+Using AWS's regional On-Demand price list queried 2026-12-06 and a standard
 730-hour month, the estimated baseline is:
 
 | Host | EC2 compute | 200 GiB gp3 | One public IPv4 | Baseline total |
 |---|---:|---:|---:|---:|
-| `m7i.2xlarge` (recommended) | $312.73 | $16.72 | $3.65 | **$333.10/month** |
+| `t4g.large` (selected budget option) | $50.22 | $16.72 | $3.65 | **$70.59/month** |
+| `t3.large` (x86 alternative) | $63.07 | $16.72 | $3.65 | **$83.44/month** |
+| `m7i.large` (fixed performance) | $78.18 | $16.72 | $3.65 | **$98.55/month** |
 | `m7i.xlarge` | $156.37 | $16.72 | $3.65 | **$176.74/month** |
+| `m7i.2xlarge` (higher-headroom option) | $312.73 | $16.72 | $3.65 | **$333.10/month** |
+
+The `$78.18` figure is the `m7i.large` compute charge alone, not its total
+baseline. The selected `t4g.large` is below the approximate $78 monthly target
+including the host disk and public IPv4. Both T-series choices are burstable;
+standard CPU-credit mode avoids extra credit charges at the cost of throttling
+under sustained load. The ARM image build is required before switching the
+running host.
 
 These are list-price estimates before taxes, discounts, credits, and variable
 usage. They exclude CloudFront requests and data transfer, internet data
@@ -47,7 +55,8 @@ managed Redis, or Route 53 hosted zone. A basic VPC has no hourly VPC charge;
 NAT Gateways and some optional networking features do. DNS remains at your
 cPanel provider.
 
-AWS sources: [M7i and M7i-flex](https://aws.amazon.com/ec2/instance-types/m7i/),
+AWS sources: [T4g](https://aws.amazon.com/ec2/instance-types/t4/),
+[M7i and M7i-flex](https://aws.amazon.com/ec2/instance-types/m7i/),
 [EC2 On-Demand pricing](https://aws.amazon.com/ec2/pricing/on-demand/),
 [EBS pricing](https://aws.amazon.com/ebs/pricing/), and
 [VPC pricing, including public IPv4](https://aws.amazon.com/vpc/pricing/).
