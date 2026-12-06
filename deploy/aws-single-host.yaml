@@ -99,13 +99,13 @@ Resources:
         why: permits CloudFront HTTP origin traffic only; blocks direct Internet and database access
         must:
           - Do not add SSH, PostgreSQL, or Redis ingress
-          - Keep TCP 80 ingress restricted to the CloudFront origin-facing prefix list
+          - Keep HTTP ingress restricted to the CloudFront origin-facing prefix list
         mutable: review-required
     Properties:
       GroupDescription: SimSoccer host, CloudFront origin only
       VpcId: !Ref VpcId
       SecurityGroupIngress:
-        - Description: HTTP origin redirects from CloudFront
+        - Description: HTTP origin requests from CloudFront
           IpProtocol: tcp
           FromPort: 80
           ToPort: 80
