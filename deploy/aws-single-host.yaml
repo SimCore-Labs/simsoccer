@@ -96,10 +96,10 @@ Resources:
     Type: AWS::EC2::SecurityGroup
     Metadata:
       com.aws.cloudformation.Context:
-        why: permits CloudFront HTTP and HTTPS origin traffic only; blocks direct Internet and database access
+        why: permits CloudFront HTTP origin traffic only; blocks direct Internet and database access
         must:
           - Do not add SSH, PostgreSQL, or Redis ingress
-          - Keep TCP 80 and 443 ingress restricted to the CloudFront origin-facing prefix list
+          - Keep TCP 80 ingress restricted to the CloudFront origin-facing prefix list
         mutable: review-required
     Properties:
       GroupDescription: SimSoccer host, CloudFront origin only
@@ -110,17 +110,29 @@ Resources:
           FromPort: 80
           ToPort: 80
           SourcePrefixListId: !Ref CloudFrontPrefixListId
-        - Description: HTTPS origin requests from CloudFront
-          IpProtocol: tcp
-          FromPort: 443
-          ToPort: 443
-          SourcePrefixListId: !Ref CloudFrontPrefixListId
       SecurityGroupEgress:
         - IpProtocol: '-1'
           CidrIp: 0.0.0.0/0
       Tags:
         - Key: Project
           Value: SimSoccer
+
+  HostHttpsIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: adds HTTPS origin access without changing the existing EC2 instance attachment
+        must:
+          - Allow only TCP 443 from the CloudFront origin-facing prefix list
+          - Do not add SSH, PostgreSQL, Redis, or direct Internet ingress
+        mutable: review-required
+    Properties:
+      Description: HTTPS origin requests from CloudFront
+      GroupId: !GetAtt HostSecurityGroup.GroupId
+      IpProtocol: tcp
+      FromPort: 443
+      ToPort: 443
+      SourcePrefixListId: !Ref CloudFrontPrefixListId
 
   Host:
     Type: AWS::EC2::Instance
