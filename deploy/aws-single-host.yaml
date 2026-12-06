@@ -102,7 +102,7 @@ Resources:
           - Keep TCP 80 and 443 ingress restricted to the CloudFront origin-facing prefix list
         mutable: review-required
     Properties:
-      GroupDescription: SimSoccer host, CloudFront HTTPS origin only
+      GroupDescription: SimSoccer host, CloudFront origin only
       VpcId: !Ref VpcId
       SecurityGroupIngress:
         - Description: HTTP origin redirects from CloudFront
