@@ -1,0 +1,106 @@
+{
+  "created_by": "seed-scout",
+  "generated": "2026-11-23",
+  "low_stars": 2,
+  "weak_point_by": "gap",
+  "theme_labels": {
+    "fees": "fees and pricing",
+    "cancellations": "cancellations and no-shows",
+    "support": "customer support",
+    "bugs": "bugs and app quality",
+    "trust": "trust and safety",
+    "payments": "payments and refunds",
+    "availability": "availability"
+  },
+  "apps": [
+    {
+      "name": "Football Head Coach 27",
+      "app_name": "Football Head Coach 27 - FHC",
+      "app_id": 1566854514,
+      "rating": 4.8,
+      "ratings": 82198,
+      "reviews_read": 100,
+      "low_reviews": 33,
+      "themes": {
+        "fees": 7,
+        "cancellations": 0,
+        "support": 2,
+        "bugs": 6,
+        "trust": 2,
+        "payments": 0,
+        "availability": 0
+      },
+      "top_theme": "bugs",
+      "weak_point": "App bugs",
+      "weak_point_count": 6,
+      "weak_point_share": 18.2,
+      "weak_point_rule": "sets it apart",
+      "gap_points": 7.1,
+      "most_mentioned": "fees",
+      "weak_point_line": "6 of 33 recent 1-2 star reviews mention app bugs",
+      "examples": [
+        {
+          "title": "Don\u2019t waste your time.",
+          "date": "2026-11-15",
+          "stars": 2
+        },
+        {
+          "title": "Broken",
+          "date": "2026-11-08",
+          "stars": 1
+        },
+        {
+          "title": "Great game, won\u2019t load anymore",
+          "date": "2026-10-28",
+          "stars": 1
+        }
+      ],
+      "reviews_from": "2026-10-03",
+      "reviews_to": "2026-11-21",
+      "fetched": "2026-11-23",
+      "source": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=1566854514/sortby=mostrecent/json (pages 1-2)"
+    },
+    {
+      "name": "Football GOAT",
+      "app_name": "Football GOAT",
+      "app_id": 6450971694,
+      "rating": 4.9,
+      "ratings": 17543,
+      "reviews_read": 50,
+      "low_reviews": 9,
+      "themes": {
+        "fees": 2,
+        "cancellations": 0,
+        "support": 0,
+        "bugs": 1,
+        "trust": 1,
+        "payments": 0,
+        "availability": 0
+      },
+      "top_theme": "fees",
+      "weak_point": "Fees",
+      "weak_point_count": 2,
+      "weak_point_share": 22.2,
+      "weak_point_rule": "sets it apart",
+      "gap_points": 1.0,
+      "most_mentioned": "fees",
+      "weak_point_line": "2 of 9 recent 1-2 star reviews mention fees",
+      "examples": [
+        {
+          "title": "Money Grab",
+          "date": "2026-10-01",
+          "stars": 1
+        },
+        {
+          "title": "Money hungry",
+          "date": "2025-12-21",
+          "stars": 1
+        }
+      ],
+      "reviews_from": "2025-12-14",
+      "reviews_to": "2026-11-18",
+      "fetched": "2026-11-23",
+      "source": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=6450971694/sortby=mostrecent/json"
+    }
+  ]
+}

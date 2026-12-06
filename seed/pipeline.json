@@ -1,0 +1,327 @@
+{
+  "investors": [
+    {
+      "id": "acies-investments",
+      "email": "info@aciesacq.com",
+      "name": "Acies Investments",
+      "firm": "Acies Investments",
+      "fit": null,
+      "status": "sent",
+      "touches": [
+        {
+          "n": 1,
+          "date": "2026-11-23",
+          "kind": "intro",
+          "from": "us",
+          "subject": "SimSoccer: interactive football, seed round",
+          "message_id": "<acies-investments-1.9dca8c345bc1@muizdev.xyz>",
+          "file": "outreach/acies-investments-1.eml"
+        }
+      ],
+      "next_due": "2026-11-26",
+      "labels": [],
+      "notes": "Official site confirms sector focus and publishes info@aciesacq.com. Stage, check size, and a recent comparable deal were not verified; no fit score assigned.",
+      "personal_line": "Your focus on sports betting, sports tech, iGaming, and esports stood out to me.",
+      "sources": [
+        "https://aciesinvestments.com/",
+        "https://aciesinvestments.com/contact/"
+      ],
+      "thread_id": "<acies-investments-1.9dca8c345bc1@muizdev.xyz>",
+      "call": null,
+      "draft": null,
+      "history": [
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "superseded",
+          "note": "Unsupported investor claims and draft were withdrawn pending source verification."
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "approved",
+          "note": "batch 9ddbae8b, reply 'yes'"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "sent",
+          "note": "intro 1"
+        }
+      ]
+    },
+    {
+      "id": "bitkraft-ventures",
+      "email": "",
+      "name": "BITKRAFT Ventures",
+      "firm": "BITKRAFT Ventures",
+      "fit": null,
+      "status": "drafted",
+      "touches": [],
+      "next_due": null,
+      "labels": [],
+      "notes": "Official site describes investment from Seed through Series B and accepts pitches via a contact form; no public pitch email verified.",
+      "personal_line": "",
+      "sources": [
+        "https://www.bitkraft.vc/contact/",
+        "https://www.bitkraft.vc/portfolio/"
+      ],
+      "thread_id": null,
+      "call": null,
+      "draft": {
+        "state": "superseded",
+        "superseded_reason": "The unsupported draft was withdrawn during source review."
+      },
+      "history": [
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "superseded",
+          "note": "Unsupported investor claims and draft were withdrawn pending source verification."
+        }
+      ]
+    },
+    {
+      "id": "courtside-ventures",
+      "email": "hello@courtsidevc.com",
+      "name": "Courtside Ventures",
+      "firm": "Courtside Ventures",
+      "fit": null,
+      "status": "sent",
+      "touches": [
+        {
+          "n": 1,
+          "date": "2026-11-23",
+          "kind": "intro",
+          "from": "us",
+          "subject": "SimSoccer: interactive football, seed round",
+          "message_id": "<courtside-ventures-1.ac630b276128@muizdev.xyz>",
+          "file": "outreach/courtside-ventures-1.eml"
+        }
+      ],
+      "next_due": "2026-11-26",
+      "labels": [],
+      "notes": "Official contact page publishes hello@courtsidevc.com and says it prefers warm introductions. Check size and a recent comparable deal were not verified; no fit score assigned.",
+      "personal_line": "Your focus on early-stage sports and gaming companies caught my attention.",
+      "sources": [
+        "https://www.courtsidevc.com/contact",
+        "https://www.courtsidevc.com/portfolio"
+      ],
+      "thread_id": "<courtside-ventures-1.ac630b276128@muizdev.xyz>",
+      "call": null,
+      "draft": null,
+      "history": [
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "superseded",
+          "note": "Unsupported investor claims and draft were withdrawn pending source verification."
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "approved",
+          "note": "batch 9ddbae8b, reply 'yes'"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "sent",
+          "note": "intro 1"
+        }
+      ]
+    },
+    {
+      "id": "sharp-alpha-advisors",
+      "email": "",
+      "name": "Sharp Alpha Advisors",
+      "firm": "Sharp Alpha Advisors",
+      "fit": null,
+      "status": "drafted",
+      "touches": [],
+      "next_due": null,
+      "labels": [],
+      "notes": "Official site lists Seed and Series A funding of $1M-$10M for competitive entertainment; no public pitch email or sports-betting deal verified.",
+      "personal_line": "",
+      "sources": [
+        "https://sharpalpha.vc/"
+      ],
+      "thread_id": null,
+      "call": null,
+      "draft": {
+        "state": "superseded",
+        "superseded_reason": "The unsupported draft was withdrawn during source review."
+      },
+      "history": [
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "superseded",
+          "note": "Unsupported investor claims and draft were withdrawn pending source verification."
+        }
+      ]
+    },
+    {
+      "id": "yolo-investments",
+      "email": "",
+      "name": "Yolo Investments",
+      "firm": "Yolo Investments",
+      "fit": null,
+      "status": "drafted",
+      "touches": [],
+      "next_due": null,
+      "labels": [],
+      "notes": "Official site lists iGaming, fintech, and crypto and provides a Send pitch form; its current fund targets late seed, Series A, and growth. No direct pitch email verified.",
+      "personal_line": "",
+      "sources": [
+        "https://yolo.io/"
+      ],
+      "thread_id": null,
+      "call": null,
+      "draft": {
+        "state": "superseded",
+        "superseded_reason": "The unsupported draft was withdrawn during source review."
+      },
+      "history": [
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "drafted",
+          "note": "intro"
+        },
+        {
+          "date": "2026-11-23",
+          "event": "superseded",
+          "note": "Unsupported investor claims and draft were withdrawn pending source verification."
+        }
+      ]
+    }
+  ],
+  "updated": "2026-11-23"
+}

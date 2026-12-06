@@ -1,0 +1,27 @@
+{
+  "startup": {
+    "name": "SimSoccer",
+    "one_liner": "An interactive football experience where fans predict simulated matches with virtual credits between live fixtures",
+    "sector": "Sports tech, simulation games, sports betting",
+    "stage": "seed",
+    "geography": "US, UK, Nigeria, Ghana",
+    "raise": 1200000,
+    "instrument": "post-money SAFE",
+    "tagline": "Interactive football, seed round"
+  },
+  "founder": {
+    "name": "Muiz Adesope",
+    "email": "contact@muizdev.xyz",
+    "company_address": "7, Otigba Street, Computer Village, Ikeja, Lagos, Nigeria"
+  },
+  "sec_user_agent": "",
+  "outreach": {
+    "daily_cap": 20,
+    "followup_days": [
+      3,
+      7
+    ],
+    "max_touches": 3,
+    "business_days": true
+  }
+}

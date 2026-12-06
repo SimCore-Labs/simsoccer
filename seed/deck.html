@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimSoccer: pitch deck</title>
+<style>
+:root{--brand:#2F6FEB;--ink:#0E1B33;--accent:#FFB020;--soft:#EEF3FD;--soft2:#D1DFFB;--line:#E2E4E7;
+--muted:#6A7281;--paper:#FFFFFF;--on-brand:#FFFFFF;--fit:1}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0C172B;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.deck{display:flex;flex-direction:column;align-items:center;gap:32px;padding:32px 0}
+.slide{width:1280px;height:720px;flex:none;position:relative;display:flex;flex-direction:column;background:var(--paper);
+padding:64px 88px 72px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.slide h2{margin:0 0 28px;font-size:46px;line-height:1.08;letter-spacing:-.02em;font-weight:750}
+.slide h2::after{content:"";display:block;width:56px;height:6px;border-radius:3px;background:var(--accent);margin-top:18px}
+.brandbar{position:absolute;top:30px;right:88px;display:flex;align-items:center;gap:10px;font-size:17px;font-weight:650;
+color:var(--muted)}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;
+font-weight:800;font-size:17px;line-height:1}
+.num{position:absolute;right:88px;bottom:30px;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}
+.foot{position:absolute;left:88px;right:180px;bottom:28px;font-size:14px;line-height:1.35;color:var(--muted)}
+.body{flex:1;display:flex;flex-direction:column;gap:30px;min-height:0;padding-bottom:64px}
+.body>*:last-child:not(:first-child),.s-team .body>*{margin-top:auto;margin-bottom:auto}
+.lead{font-size:38px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0;max-width:1040px}
+.meta{font-size:22px;color:var(--muted);margin:0;font-weight:600}
+.points{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.points li{background:var(--soft);border-radius:18px;padding:28px 26px;font-size:26px;line-height:1.25;font-weight:600;
+display:flex;gap:14px;align-items:flex-start}
+.points svg{flex:none;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
+.stat{border:2px solid var(--line);border-radius:22px;padding:30px 32px}
+.stat b{display:block;font-size:72px;line-height:1;letter-spacing:-.03em;color:var(--brand);font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:14px;font-size:24px;line-height:1.3;color:var(--ink)}
+.market{display:flex;align-items:center;gap:64px}
+.market svg{width:300px;height:300px;flex:none}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:22px}
+.legend li{display:flex;align-items:baseline;gap:18px;font-size:24px}
+.legend .tag{width:74px;font-weight:800;color:var(--muted);font-size:20px;letter-spacing:.06em}
+.legend b{font-size:46px;letter-spacing:-.02em;min-width:190px;font-variant-numeric:tabular-nums}
+.cards{display:grid;gap:22px}
+.card{border:2px solid var(--line);border-radius:20px;padding:26px 26px 28px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:30px;letter-spacing:-.01em}
+.card .sub{font-size:20px;color:var(--muted)}
+.card .lab{margin-top:18px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.card .val{font-size:26px;font-weight:650;line-height:1.25}
+.card.us{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.card.us .val{font-size:24px;margin-top:auto}
+.tiles{display:grid;gap:18px}
+.tile{background:var(--soft);border-radius:20px;padding:28px 22px}
+.tile b{display:block;font-size:50px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile b small{font-size:26px;letter-spacing:0;margin-left:4px;font-weight:700}
+.tiles.five .tile b{font-size:44px}
+.tile span{display:block;margin-top:12px;font-size:21px;color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s}
+.steps li{position:relative;padding:74px 26px 28px;border:2px solid var(--line);border-radius:20px;font-size:26px;
+line-height:1.25;font-weight:600}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;top:24px;left:26px;width:38px;height:38px;
+border-radius:50%;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-size:20px;font-weight:800}
+.team{display:grid;gap:26px}
+.person{display:flex;gap:22px;align-items:flex-start;background:var(--soft);border-radius:22px;padding:30px}
+.face{flex:none;width:84px;height:84px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;
+font-size:30px;font-weight:800}
+.person h3{margin:4px 0 4px;font-size:30px}
+.person .role{font-size:20px;color:var(--muted);font-weight:650}
+.person p{margin:12px 0 0;font-size:23px;line-height:1.3}
+.fin{display:flex;gap:56px;align-items:flex-end;flex:1;min-height:0}
+.side{display:flex;flex-direction:column;gap:20px;flex:1}
+.side div{border-left:6px solid var(--accent);padding:6px 0 6px 22px}
+.side b{display:block;font-size:46px;letter-spacing:-.02em;line-height:1.05}
+.side span{display:block;font-size:21px;color:var(--muted);margin-top:6px}
+.funds{display:flex;flex-direction:column;gap:18px;max-width:1100px}
+.fund{display:grid;grid-template-columns:360px 1fr 200px;align-items:center;gap:22px;font-size:24px}
+.fund .track{height:26px;border-radius:13px;background:var(--soft2);overflow:hidden}
+.fund .fill{height:100%;border-radius:13px;background:var(--brand)}
+.fund .amt{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.s-title{background:var(--brand);color:var(--on-brand);justify-content:center}
+.s-title .body{justify-content:center;gap:26px}
+.s-title h1{margin:0;font-size:120px;line-height:1;letter-spacing:-.04em;font-weight:800;display:flex;align-items:center;gap:30px}
+.s-title .bigmark{width:112px;height:112px;border-radius:30px;background:var(--on-brand);color:var(--brand);display:grid;
+place-items:center;font-size:66px;font-weight:800}
+.s-title .tagline{font-size:46px;line-height:1.15;font-weight:600;margin:0;max-width:1000px}
+.s-title .meta{color:var(--on-brand);opacity:.85;font-size:26px;display:inline-flex;align-items:center;gap:14px}
+.s-title .meta::before{content:"";width:40px;height:6px;border-radius:3px;background:var(--accent)}
+.s-title .foot,.s-title .num{color:var(--on-brand);opacity:.8}
+.hud{display:none}
+html.js body{overflow:hidden;height:100vh}
+html.js .deck{position:fixed;inset:0;display:block;padding:0}
+html.js .slide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--fit));display:none}
+html.js .slide.on{display:flex}
+html.js .hud{display:block;position:fixed;left:16px;bottom:12px;font-size:13px;color:rgba(255,255,255,.7);
+background:rgba(0,0,0,.45);padding:4px 10px;border-radius:6px;opacity:0;transition:opacity .4s;pointer-events:none}
+html.js .hud.show{opacity:1}
+@page{size:13.333in 7.5in;margin:0}
+@media print{
+html,body,html.js body{background:#fff;height:auto;overflow:visible}
+html.js .deck,.deck{position:static;display:block;padding:0}
+.slide,html.js .slide{display:flex!important;position:relative;left:auto;top:auto;transform:none;box-shadow:none;margin:0;
+break-after:page;page-break-after:always}
+.hud,html.js .hud{display:none}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main class="deck">
+<section class="slide s-title" id="s1" aria-label="Slide 1: SimSoccer"><div class="body"><h1><span class="bigmark">S</span>SimSoccer</h1><p class="tagline">Interactive football between live fixtures.</p><p class="meta">Raising a $1.2M seed · post-money SAFE</p></div><div class="foot">Muiz Adesope · contact@muizdev.xyz</div><div class="num">1 / 10</div></section>
+<section class="slide s-problem" id="s2" aria-label="Slide 2: The problem"><div class="brandbar"><span class="mark">S</span>SimSoccer</div><h2>The problem</h2><div class="body"><p class="lead">Sampled football-sim reviews surface bugs and pricing concerns.</p><div class="stats"><div class="stat"><b>6 of 33</b><span>recent 1-2★ Football Head Coach 27 reviews mention bugs</span></div><div class="stat"><b>2 of 9</b><span>recent 1-2★ Football GOAT reviews mention fees</span></div></div></div><div class="foot">Source: App Store reviews, read 2026-11-23 (seed/competitors.json).</div><div class="num">2 / 10</div></section>
+<section class="slide s-solution" id="s3" aria-label="Slide 3: The solution"><div class="brandbar"><span class="mark">S</span>SimSoccer</div><h2>The solution</h2><div class="body"><p class="lead">Seeded simulations resolve internal-credit markets on the server.</p><ul class="points"><li><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="var(--brand)"/><path d="M7.5 13.5l3.6 3.6 7.4-7.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Seeded simulation is reproducible, not independently proven fair.</span></li><li><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="var(--brand)"/><path d="M7.5 13.5l3.6 3.6 7.4-7.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Settlement is backend/database based, not on-chain.</span></li><li><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="var(--brand)"/><path d="M7.5 13.5l3.6 3.6 7.4-7.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paid-credit flow and terms currently conflict.</span></li></ul></div><div class="num">3 / 10</div></section>
+<section class="slide s-market" id="s4" aria-label="Slide 4: The market"><div class="brandbar"><span class="mark">S</span>SimSoccer</div><h2>The market</h2><div class="body"><p class="lead">Broad category ceiling; SAM/SOM are modeled handle, not revenue.</p><div class="market"><svg width="380" height="380" viewBox="0 0 380 380" role="img" aria-label="TAM, SAM and SOM, not to scale"><circle cx="190" cy="190" r="180" fill="var(--soft)"/><text x="190" y="44" text-anchor="middle" font-size="19" font-weight="800" fill="var(--ink)" letter-spacing="1.5">TAM</text><circle cx="190" cy="248" r="122" fill="var(--soft2)"/><text x="190" y="160" text-anchor="middle" font-size="19" font-weight="800" fill="var(--ink)" letter-spacing="1.5">SAM</text><circle cx="190" cy="306" r="64" fill="var(--brand)"/><text x="190" y="306" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" letter-spacing="1.5" dominant-baseline="middle">SOM</text></svg><ul class="legend"><li><span class="tag">TAM</span><b>$149.9B</b><span>the whole market</span></li><li><span class="tag">SAM</span><b>$300M</b><span>what we can serve</span></li><li><span class="tag">SOM</span><b>$12M</b><span>what we can win</span></li></ul></div></div><div class="foot">Sources: American Gaming Association, State of the States 2025: Americans legally bet $149.90B on sports in 2024 (https://www.americangaming.org/resources/state-of-the-states-2025/); Straits Research, Online Sports Betting Market, updated September 2, 2026; 2025 estimate: $43.18B (https://straitsresearch.com/report/online-sports-betting-market). Method: top-down TAM, bottom-up SAM, SOM 4% of SAM in 3 years (seed/market.json).</div><div class="num">4 / 10</div></section>
+<section class="slide s-competition" id="s5" aria-label="Slide 5: Competition"><div class="brandbar"><span class="mark">S</span>SimSoccer</div><h2>Competition</h2><div class="body"><p class="lead">Small review samples show targeted complaints.</p><div class="cards" style="grid-template-columns:repeat(3,1fr)"><div class="card"><h3>Football Head Coach 27</h3><div class="sub">4.8★ · 82,198 ratings</div><div class="lab">Weak point</div><div class="val">App bugs</div></div><div class="card"><h3>Football GOAT</h3><div class="sub">4.9★ · 17,543 ratings</div><div class="lab">Weak point</div><div class="val">Fees</div></div><div class="card us"><h3>SimSoccer</h3><div class="val">Seeded simulations, internal credits, server-side settlement.</div></div></div></div><div class="foot">Ratings from the App Store (seed/competitors.json).</div><div class="num">5 / 10</div></section>
+<section class="slide s-business-model" id="s6" aria-label="Slide 6: Business model"><div class="brandbar"><span class="mark">S</span>SimSoccer</div><h2>Business model</h2><div class="body"><p class="lead">The model assumes a 10% rake; current product code does not establish it.</p><div class="tiles five" style="grid-template-columns:repeat(5,1fr)"><div class="tile"><b>$5</b><span>a bet</span></div><div class="tile"><b>$0.50</b><span>we keep (10%)</span></div><div class="tile"><b>$0.23</b><span>contribution a bet</span></div><div class="tile"><b>0.94x</b><span>LTV:CAC</span></div><div class="tile"><b>13.33 <small>mo</small></b><span>CAC payback</span></div></div></div><div class="foot">Unit economics from seed/model.json assumptions.</div><div class="num">6 / 10</div></section>
+<section class="slide s-go-to-market" id="s7" aria-label="Slide 7: Go to market"><div class="brandbar"><span class="mark">S</span>SimSoccer</div><h2>Go to market</h2><div class="body"><p class="lead">Validate one legally approved market before scaling.</p><ol class="steps"><li>Confirm credit, payment and gambling classification with counsel.</li><li>Measure repeat use, paid conversion and acquisition cost in a pilot.</li><li>Expand only after compliance and retention evidence.</li></ol></div><div class="num">7 / 10</div></section>
+<section class="slide s-team" id="s8" aria-label="Slide 8: Team"><div class="brandbar"><span class="mark">S</span>SimSoccer</div><h2>Team</h2><div class="body"><div class="team" style="grid-template-columns:repeat(1,1fr)"><div class="person"><div class="face">MA</div><div><h3>Muiz Adesope</h3><div class="role">Founder &amp; CEO</div></div></div></div></div><div class="num">8 / 10</div></section>
+<section class="slide s-financials" id="s9" aria-label="Slide 9: Financials"><div class="brandbar"><span class="mark">S</span>SimSoccer</div><h2>Financials</h2><div class="body"><p class="lead">$890K modeled year-three revenue; cash turns negative in month 27.</p><div class="fin"><svg width="560" height="380" viewBox="0 0 560 380" role="img" aria-label="Revenue by year"><line x1="0" y1="336" x2="560" y2="336" stroke="var(--line)" stroke-width="2"/><rect x="40" y="307" width="120" height="29" rx="12" fill="var(--soft2)"/><text x="100" y="293" text-anchor="middle" font-size="26" font-weight="750" fill="var(--ink)">$92.1K</text><text x="100" y="366" text-anchor="middle" font-size="20" fill="var(--muted)">Year 1</text><rect x="220" y="220" width="120" height="116" rx="12" fill="var(--soft2)"/><text x="280" y="206" text-anchor="middle" font-size="26" font-weight="750" fill="var(--ink)">$367K</text><text x="280" y="366" text-anchor="middle" font-size="20" fill="var(--muted)">Year 2</text><rect x="400" y="54" width="120" height="282" rx="12" fill="var(--brand)"/><text x="460" y="40" text-anchor="middle" font-size="26" font-weight="750" fill="var(--ink)">$890K</text><text x="460" y="366" text-anchor="middle" font-size="20" fill="var(--muted)">Year 3</text><text x="0" y="22" font-size="18" font-weight="800" fill="var(--muted)" letter-spacing="1.5">REVENUE</text></svg><div class="side"><div><b>$64.3K</b><span>peak monthly burn</span></div><div><b>26 months</b><span>of runway</span></div></div></div></div><div class="foot">From seed/model.json, Jan 2027 to Dec 2029. Projections from our own assumptions, not a forecast.</div><div class="num">9 / 10</div></section>
+<section class="slide s-ask" id="s10" aria-label="Slide 10: The ask"><div class="brandbar"><span class="mark">S</span>SimSoccer</div><h2>The ask</h2><div class="body"><p class="lead">Raising $1.2M to validate the product and compliant launch path.</p><p class="meta">Post-money SAFE</p><div class="funds"><div class="fund"><span>Product &amp; simulation</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="amt">$480K · 40%</span></div><div class="fund"><span>Marketing</span><div class="track"><div class="fill" style="width:62.5%"></div></div><span class="amt">$300K · 25%</span></div><div class="fund"><span>Legal &amp; compliance</span><div class="track"><div class="fill" style="width:31.3%"></div></div><span class="amt">$150K · 12.5%</span></div><div class="fund"><span>Operations</span><div class="track"><div class="fill" style="width:25%"></div></div><span class="amt">$120K · 10%</span></div><div class="fund"><span>Launch &amp; partnerships</span><div class="track"><div class="fill" style="width:31.3%"></div></div><span class="amt">$150K · 12.5%</span></div></div></div><div class="num">10 / 10</div></section>
+</main>
+<div class="hud" id="hud" aria-live="polite"></div>
+<script>
+(function(){
+var d=document,root=d.documentElement,slides=[].slice.call(d.querySelectorAll('.slide')),i=0,t=0,hud=d.getElementById('hud');
+root.className+=' js';
+function fit(){root.style.setProperty('--fit',Math.min(window.innerWidth/1280,window.innerHeight/720));}
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));
+for(var k=0;k<slides.length;k++){slides[k].className=slides[k].className.replace(/ on\b/g,'')+(k===i?' on':'');
+slides[k].setAttribute('aria-hidden',k===i?'false':'true');}
+hud.textContent=(i+1)+' / '+slides.length+'  ·  arrows to move, P to print';
+hud.className='hud show';clearTimeout(t);t=setTimeout(function(){hud.className='hud';},1800);
+if(history.replaceState){history.replaceState(null,'','#'+(i+1));}}
+d.addEventListener('keydown',function(e){var k=e.key;
+if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '||k==='Enter'){show(i+1);e.preventDefault();}
+else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){show(i-1);e.preventDefault();}
+else if(k==='Home'){show(0);}else if(k==='End'){show(slides.length-1);}
+else if((k==='p'||k==='P')&&!e.metaKey&&!e.ctrlKey){window.print();}});
+d.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a')){return;}
+show(e.clientX>window.innerWidth/2?i+1:i-1);});
+window.addEventListener('resize',fit);
+fit();var h=parseInt((location.hash||'').slice(1),10);show(h>0?h-1:0);
+})();
+</script>
+</body>
+</html>

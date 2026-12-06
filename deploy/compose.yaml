@@ -1,0 +1,244 @@
+name: simsoccer
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: simsoccer
+      POSTGRES_USER: simsoccer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - app
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - exec redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy noeviction --requirepass "$$REDIS_PASSWORD"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in deploy/.env}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$${REDIS_PASSWORD}\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - app
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 60s
+    environment:
+      NODE_ENV: production
+      PORT: "8080"
+      DATABASE_URL: postgres://simsoccer:${POSTGRES_PASSWORD}@postgres:5432/simsoccer
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      AUTH_ISSUER: https://${API_DOMAIN:?Set API_DOMAIN in deploy/.env}
+      AUTH_JWKS_URL: https://${API_DOMAIN}/api/auth/.well-known/jwks.json
+      ADMIN_PIN_PEPPER: ${ADMIN_PIN_PEPPER:?Set ADMIN_PIN_PEPPER in deploy/.env}
+      ADMIN_ALLOWED_ORIGINS: https://${SITE_DOMAIN:?Set SITE_DOMAIN in deploy/.env}
+      MIGRATE_BEFORE_BUILD: "false"
+      ALLOW_PRODUCTION_MIGRATIONS: "true"
+      ALLOW_WORLD_RESET: "false"
+      ALLOW_UNSAFE_DB: "false"
+      ALLOW_UNSAFE_SEEDS: "false"
+      SOLANA_PAYMENTS_ENABLED: ${SOLANA_PAYMENTS_ENABLED:-false}
+      SOLANA_CLUSTER: ${SOLANA_CLUSTER:-mainnet-beta}
+      SOLANA_RPC_URL: ${SOLANA_RPC_URL:?Set a mainnet SOLANA_RPC_URL in deploy/.env}
+      SOLANA_TREASURY_ADDRESS: ${SOLANA_TREASURY_ADDRESS:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/api/health/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    networks:
+      - app
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  accounts:
+    build:
+      context: ../accounts-api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "8090"
+      DATABASE_URL: postgres://simsoccer:${POSTGRES_PASSWORD}@postgres:5432/simsoccer
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      AUTH_PRIVATE_JWK: ${AUTH_PRIVATE_JWK:?Set AUTH_PRIVATE_JWK in deploy/.env}
+      AUTH_ADDITIONAL_PUBLIC_JWKS: ${AUTH_ADDITIONAL_PUBLIC_JWKS:-[]}
+      AUTH_ISSUER: https://${API_DOMAIN}
+      AUTH_TOKEN_PEPPER: ${AUTH_TOKEN_PEPPER:?Set AUTH_TOKEN_PEPPER in deploy/.env}
+      RESEND_API_KEY: ${RESEND_API_KEY:?Set RESEND_API_KEY in deploy/.env}
+      EMAIL_FROM: ${EMAIL_FROM:?Set EMAIL_FROM in deploy/.env}
+      APP_ALLOWED_ORIGINS: https://${SITE_DOMAIN}
+      TRUST_PROXY_HOPS: "1"
+    depends_on:
+      backend:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8090/api/health/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - app
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  settlement:
+    build:
+      context: ../settlement-api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://simsoccer:${POSTGRES_PASSWORD}@postgres:5432/simsoccer
+      SETTLEMENT_PORT: "8091"
+      SETTLEMENT_ALLOWED_ORIGINS: https://${SITE_DOMAIN}
+    depends_on:
+      backend:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8091/health/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - app
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
+        NEXT_PUBLIC_WS_URL: wss://${API_DOMAIN}/ws
+        NEXT_PUBLIC_ACCOUNTS_API_URL: https://${API_DOMAIN}
+        SITE_URL: https://${SITE_DOMAIN}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      ACCOUNTS_API_URL: http://accounts:8090
+      NEXT_PUBLIC_ACCOUNTS_API_URL: https://${API_DOMAIN}
+      SITE_URL: https://${SITE_DOMAIN}
+    depends_on:
+      backend:
+        condition: service_healthy
+      accounts:
+        condition: service_healthy
+      settlement:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks:
+      - app
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in deploy/.env}
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in deploy/.env}
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      - app
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  app:

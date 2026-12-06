@@ -1,0 +1,80 @@
+{
+  "created_by": "seed-market",
+  "generated": "2026-11-23",
+  "method": "top-down TAM, bottom-up SAM, SOM 4% of SAM in 3 years",
+  "tam": 149900000000,
+  "sam": 300000000,
+  "som": 12000000,
+  "currency": "USD",
+  "inputs": [
+    {
+      "name": "planning cohort of potential sports-sim bettors across four proposed launch markets",
+      "value": 1000000,
+      "unit": "count",
+      "source": "assumption: 1M prospective bettors across US, UK, Nigeria, Ghana; no audience overlap or acquisition has been validated",
+      "kind": "assumption",
+      "level": "sam"
+    },
+    {
+      "name": "bets a year per customer",
+      "value": 60,
+      "unit": "per year",
+      "source": "assumption: current model uses 5 bets per active customer monthly; annualized, not observed",
+      "kind": "assumption",
+      "level": "sam"
+    },
+    {
+      "name": "price per bet",
+      "value": 5,
+      "unit": "USD",
+      "source": "assumption: current model uses a $5 average stake per bet; not validated by transactions",
+      "kind": "assumption",
+      "level": "sam"
+    },
+    {
+      "name": "US sports betting market (one aggregate market)",
+      "value": 1,
+      "unit": "count",
+      "source": "American Gaming Association, State of the States 2025: Americans legally bet $149.90B on sports in 2024 (https://www.americangaming.org/resources/state-of-the-states-2025/)",
+      "kind": "url",
+      "level": "tam"
+    },
+    {
+      "name": "reported market covered",
+      "value": 100,
+      "unit": "%",
+      "source": "assumption: use the whole reported U.S. sports betting handle as a broad category ceiling, not product-specific demand",
+      "kind": "assumption",
+      "level": "tam"
+    },
+    {
+      "name": "annual sports betting handle per market",
+      "value": 149900000000,
+      "unit": "USD a year",
+      "source": "American Gaming Association, State of the States 2025: Americans legally bet $149.90B on sports in 2024 (https://www.americangaming.org/resources/state-of-the-states-2025/)",
+      "kind": "url",
+      "level": "tam"
+    },
+    {
+      "name": "Global online sports betting market estimate, 2025 (category benchmark)",
+      "value": 43180000000,
+      "unit": "USD",
+      "source": "Straits Research, Online Sports Betting Market, updated September 2, 2026; 2025 estimate: $43.18B (https://straitsresearch.com/report/online-sports-betting-market)",
+      "kind": "url",
+      "level": "context"
+    }
+  ],
+  "notes": [],
+  "methods": {
+    "tam": "top-down",
+    "sam": "bottom-up"
+  },
+  "formulas": {
+    "tam": "1 US sports betting market (one aggregate market) x 100% x $149,900,000,000 = $149,900,000,000",
+    "sam": "1,000,000 planning cohort of potential sports-sim bettors across four proposed launch markets x 60 bets a year x $5 = $300,000,000",
+    "som": "4% of SAM $300,000,000 = $12,000,000"
+  },
+  "som_share_pct": 4.0,
+  "som_years": 3,
+  "som_reason": "The existing 36-month model ends at 40,078 active customers. At 60 bets per customer per year and a $5 average stake, that is about $12.0M in annualized year-end handle (4% of the 1M-customer planning cohort); customer acquisition and legal eligibility remain unvalidated."
+}

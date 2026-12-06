@@ -1,0 +1,335 @@
+{
+  "created_by": "seed-plan",
+  "tagline": "Interactive football between live fixtures.",
+  "brand": {
+    "brand": "#2F6FEB",
+    "ink": "#0E1B33",
+    "accent": "#FFB020"
+  },
+  "sections": [
+    {
+      "key": "executive_summary",
+      "title": "Executive summary",
+      "text": "SimSoccer is a seeded football simulation with internal markets and server-side settlement. The repository includes an optional SOL credit-purchase flow, while the terms say credits cannot be purchased; no cash-out path or public fairness proof was found. The product payment and legal model needs reconciliation before launch. The draft $1.2M post-money SAFE plan targets a one-market validation before geographic expansion.",
+      "pitch": "Seeded simulations, internal credits, server-side settlement.",
+      "points": [
+        "Deterministic seeded simulation; not an AI model.",
+        "Paid-credit code conflicts with the current terms page.",
+        "Payment, cash-out and legal treatment need validation."
+      ]
+    },
+    {
+      "key": "problem",
+      "title": "Problem",
+      "text": "In the collected US App Store sample, 6 of 33 recent one- and two-star Football Head Coach 27 reviews mention bugs; 2 of 9 Football GOAT low-star reviews mention fees. These are keyword-classified reviews, not representative surveys, and do not establish overall product quality or market-wide demand.",
+      "pitch": "Sampled football-sim reviews surface bugs and pricing concerns.",
+      "points": [
+        "Football Head Coach 27: bugs in 6/33 sampled low-star reviews.",
+        "Football GOAT: fees in 2/9 sampled low-star reviews.",
+        "Small keyword-coded sample; not market-wide evidence."
+      ]
+    },
+    {
+      "key": "solution",
+      "title": "Solution",
+      "text": "The repository contains a deterministic, seeded football simulation and backend settlement for internal credits. Its settlement worker records outcomes in the database; no public commitment-and-reveal proof was found. A configurable Solana credit-payment flow exists, but the terms page says credits cannot be purchased. No withdrawal path was found. Reconcile those behaviors and the intended legal classification before describing the product as real-money betting or provably fair.",
+      "pitch": "Seeded simulations resolve internal-credit markets on the server.",
+      "points": [
+        "Seeded simulation is reproducible, not independently proven fair.",
+        "Settlement is backend/database based, not on-chain.",
+        "Paid-credit flow and terms currently conflict."
+      ]
+    },
+    {
+      "key": "market",
+      "title": "Market",
+      "text": "The American Gaming Association reports $149.9B in US sports-betting handle for 2024; this is a broad category ceiling, not a simulated-football market estimate. The $300M SAM assumes 1M prospective users, 60 annual bets and a $5 stake; none of that audience or behavior is validated. The $12M three-year SOM is aligned to the model's 40,078 month-36 customers. Straits Research separately estimates a $43.18B global online sports-betting market in 2025; its market-value basis differs from handle.",
+      "pitch": "Broad category ceiling; SAM/SOM are modeled handle, not revenue.",
+      "points": [
+        "TAM: $149.9B U.S. sports-betting handle.",
+        "SAM: $300M annual handle; 1M-user cohort assumed.",
+        "SOM: $12M modeled handle, not revenue."
+      ]
+    },
+    {
+      "key": "competition",
+      "title": "Competition",
+      "text": "Two adjacent football apps show different complaints in sampled US App Store reviews: 6 of 33 Football Head Coach 27 low-star reviews mention bugs; 2 of 9 Football GOAT reviews mention fees. These keyword-coded samples are not representative and do not establish overall product quality or product-market demand. SimSoccer's distinction and regulatory status remain unvalidated.",
+      "pitch": "Small review samples show targeted complaints.",
+      "points": [
+        "Football Head Coach 27: bugs mentioned in 6/33 low-star reviews.",
+        "Football GOAT: fees mentioned in 2/9 low-star reviews.",
+        "Small review samples; no broad superiority claim."
+      ]
+    },
+    {
+      "key": "business_model",
+      "title": "Business model",
+      "text": "The draft model assumes a 10% rake on $5 bets, $0.275 cost per bet, $15 CAC and 8% monthly churn. These are not verified operating results, and the 10% rake is not established by the current product code. The modeled LTV:CAC is 0.94x with 13.33-month CAC payback. Resolve paid-credit terms, payment costs and the revenue mechanism before presenting this as a live business model.",
+      "pitch": "The model assumes a 10% rake; current product code does not establish it.",
+      "points": [
+        "Modeled LTV:CAC: 0.94x; CAC payback: 13.33 months.",
+        "Take rate, acquisition cost and churn are assumptions.",
+        "No subscription or rake implementation verified."
+      ]
+    },
+    {
+      "key": "go_to_market",
+      "title": "Go-to-market",
+      "text": "Begin with jurisdiction-specific legal review and a limited product pilot only where counsel confirms the product and payment model can operate. Reconcile the terms with the credit-purchase code, define age and consumer safeguards, and measure repeat use, paid conversion and acquisition cost. Expand only after legal eligibility and product economics are supported by evidence; no licence or market access is claimed as secured.",
+      "pitch": "Validate one legally approved market before scaling.",
+      "points": [
+        "Confirm credit, payment and gambling classification with counsel.",
+        "Measure repeat use, paid conversion and acquisition cost in a pilot.",
+        "Expand only after compliance and retention evidence."
+      ]
+    },
+    {
+      "key": "financial_plan",
+      "title": "Financial plan",
+      "text": "The unvalidated 36-month model projects $92K, $367K and $890K revenue in years one through three, respectively, and $8.9M year-three handle. Cash runs out in month 27; the model has no breakeven and ends with a $549K cash deficit. LTV:CAC is 0.94x. These are scenario outputs from current assumptions, not operating results or a forecast; funding or a later round is not assured.",
+      "pitch": "$890K modeled year-three revenue; cash turns negative in month 27.",
+      "points": [
+        "$1.2M raise; no breakeven in the 36-month model.",
+        "Modeled LTV:CAC: 0.94x; acquisition economics need evidence.",
+        "Projections are assumptions, not operating results."
+      ]
+    },
+    {
+      "key": "use_of_funds",
+      "title": "Use of funds",
+      "text": "The draft $1.2M post-money SAFE allocation is $480K product and simulation, $300K marketing, $150K legal and compliance, $120K operations, and $150K launch and partnerships. These categories are planning assumptions, not vendor quotes. No gambling licence is represented as secured; validate the allocation after selecting a legally feasible market and product model.",
+      "pitch": "Raising $1.2M to validate the product and compliant launch path.",
+      "points": [
+        "40% product and simulation; 25% marketing.",
+        "12.5% legal and compliance.",
+        "Draft allocation; validate before circulation."
+      ]
+    }
+  ],
+  "team": [
+    {
+      "name": "Muiz Adesope",
+      "role": "Founder & CEO",
+      "note": "Built core simulation, backend, frontend and settlement services."
+    }
+  ],
+  "numbers": {
+    "currency": "USD",
+    "raise": 1200000,
+    "instrument": "post-money SAFE",
+    "stage": "seed",
+    "unit_economics": {
+      "unit": "bet",
+      "units": "bets",
+      "price": 5,
+      "take_rate_pct": 10,
+      "revenue_per_order": 0.5,
+      "cost_per_order": 0.275,
+      "costs": [
+        {
+          "label": "payment processing allowance (assumption)",
+          "amount": 0.225
+        },
+        {
+          "label": "simulation compute estimate (assumption)",
+          "amount": 0.05
+        }
+      ],
+      "contribution_per_order": 0.225,
+      "orders_per_customer_month": 5,
+      "contribution_per_customer_month": 1.125,
+      "churn_monthly_pct": 8,
+      "cac": 15,
+      "ltv": 14.06,
+      "ltv_cac": 0.94,
+      "cac_payback_months": 13.33
+    },
+    "financials": {
+      "months": 36,
+      "start_month": "2027-01",
+      "end_month": "2029-12",
+      "revenue_y1": 92115,
+      "revenue_y2": 367275,
+      "revenue_y3": 890415,
+      "gmv_y1": 921150,
+      "gmv_y2": 3672750,
+      "gmv_y3": 8904150,
+      "breakeven_month": null,
+      "breakeven_date": null,
+      "peak_burn": 64277.25,
+      "peak_burn_month": 36,
+      "runway_months": 26,
+      "cash_out_month": 27,
+      "cash_low": -548782.82,
+      "cash_low_month": 36,
+      "cash_end": -548782.82,
+      "customers_end": 40078,
+      "years": [
+        {
+          "year": 1,
+          "orders": 184230,
+          "gmv": 921150,
+          "revenue": 92115,
+          "gross_profit": 41451.73,
+          "opex": 528080,
+          "net": -486628.27,
+          "cash_end": 723371.73,
+          "customers_end": 6194
+        },
+        {
+          "year": 2,
+          "orders": 734550,
+          "gmv": 3672750,
+          "revenue": 367275,
+          "gross_profit": 165273.72,
+          "opex": 734265,
+          "net": -568991.28,
+          "cash_end": 154380.45,
+          "customers_end": 18843
+        },
+        {
+          "year": 3,
+          "orders": 1780830,
+          "gmv": 8904150,
+          "revenue": 890415,
+          "gross_profit": 400686.73,
+          "opex": 1103850,
+          "net": -703163.27,
+          "cash_end": -548782.82,
+          "customers_end": 40078
+        }
+      ]
+    },
+    "model_raise": 1200000,
+    "use_of_funds": {
+      "Product & simulation": 480000,
+      "Marketing": 300000,
+      "Legal & compliance": 150000,
+      "Operations": 120000,
+      "Launch & partnerships": 150000
+    },
+    "use_of_funds_pct": {
+      "Product & simulation": 40,
+      "Marketing": 25,
+      "Legal & compliance": 12.5,
+      "Operations": 10,
+      "Launch & partnerships": 12.5
+    },
+    "market": {
+      "method": "top-down TAM, bottom-up SAM, SOM 4% of SAM in 3 years",
+      "currency": "USD",
+      "tam": 149900000000,
+      "sam": 300000000,
+      "som": 12000000,
+      "inputs": [
+        {
+          "name": "planning cohort of potential sports-sim bettors across four proposed launch markets",
+          "value": 1000000,
+          "unit": "count",
+          "source": "assumption: 1M prospective bettors across US, UK, Nigeria, Ghana; no audience overlap or acquisition has been validated",
+          "kind": "assumption",
+          "level": "sam"
+        },
+        {
+          "name": "bets a year per customer",
+          "value": 60,
+          "unit": "per year",
+          "source": "assumption: current model uses 5 bets per active customer monthly; annualized, not observed",
+          "kind": "assumption",
+          "level": "sam"
+        },
+        {
+          "name": "price per bet",
+          "value": 5,
+          "unit": "USD",
+          "source": "assumption: current model uses a $5 average stake per bet; not validated by transactions",
+          "kind": "assumption",
+          "level": "sam"
+        },
+        {
+          "name": "US sports betting market (one aggregate market)",
+          "value": 1,
+          "unit": "count",
+          "source": "American Gaming Association, State of the States 2025: Americans legally bet $149.90B on sports in 2024 (https://www.americangaming.org/resources/state-of-the-states-2025/)",
+          "kind": "url",
+          "level": "tam"
+        },
+        {
+          "name": "reported market covered",
+          "value": 100,
+          "unit": "%",
+          "source": "assumption: use the whole reported U.S. sports betting handle as a broad category ceiling, not product-specific demand",
+          "kind": "assumption",
+          "level": "tam"
+        },
+        {
+          "name": "annual sports betting handle per market",
+          "value": 149900000000,
+          "unit": "USD a year",
+          "source": "American Gaming Association, State of the States 2025: Americans legally bet $149.90B on sports in 2024 (https://www.americangaming.org/resources/state-of-the-states-2025/)",
+          "kind": "url",
+          "level": "tam"
+        },
+        {
+          "name": "Global online sports betting market estimate, 2025 (category benchmark)",
+          "value": 43180000000,
+          "unit": "USD",
+          "source": "Straits Research, Online Sports Betting Market, updated September 2, 2026; 2025 estimate: $43.18B (https://straitsresearch.com/report/online-sports-betting-market)",
+          "kind": "url",
+          "level": "context"
+        }
+      ],
+      "notes": ""
+    },
+    "competitors": [
+      {
+        "name": "Football Head Coach 27",
+        "rating": 4.8,
+        "ratings": 82198,
+        "reviews_read": 100,
+        "low_reviews": 33,
+        "top_theme": "bugs",
+        "top_label": "bugs and app quality",
+        "top_count": 6,
+        "weak_point": "App bugs",
+        "source": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=1566854514/sortby=mostrecent/json (pages 1-2)"
+      },
+      {
+        "name": "Football GOAT",
+        "rating": 4.9,
+        "ratings": 17543,
+        "reviews_read": 50,
+        "low_reviews": 9,
+        "top_theme": "fees",
+        "top_label": "fees and pricing",
+        "top_count": 2,
+        "weak_point": "Fees",
+        "source": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=6450971694/sortby=mostrecent/json"
+      }
+    ],
+    "competitors_generated": "2026-11-23",
+    "low_stars": 2
+  },
+  "flags": [],
+  "notes": [
+    "LTV:CAC is 0.94x, under the 3x most seed investors look for.",
+    "CAC payback is 13.33 months, over the 12 investors usually want.",
+    "The cash runs out in month 27 (Mar 2029): the raise covers 26 months. Say what it buys by then, or raise more.",
+    "No breakeven inside the 36 months of the model."
+  ],
+  "built": "2026-11-23",
+  "startup": {
+    "name": "SimSoccer",
+    "one_liner": "An interactive football experience where fans predict simulated matches with virtual credits between live fixtures",
+    "sector": "Sports tech, simulation games, sports betting",
+    "stage": "seed",
+    "geography": "US, UK, Nigeria, Ghana",
+    "raise": 1200000,
+    "instrument": "post-money SAFE"
+  },
+  "founder": {
+    "name": "Muiz Adesope",
+    "email": "contact@muizdev.xyz"
+  }
+}

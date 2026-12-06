@@ -1,0 +1,243 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  SimSoccer single-host compute foundation - keeps application and state on one
+  encrypted EC2 host while limiting public origin traffic to CloudFront.
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@v3
+  com.aws.cloudformation.Context:
+    arch: EC2 host in public subnet; Docker Compose; CloudFront-only origin ingress; SSM admin
+    must:
+      - Keep database and Redis ports private to the host
+      - Use Systems Manager instead of public SSH
+      - Keep origin ingress limited to the CloudFront origin-facing prefix list
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: Existing public VPC for the host
+  PublicSubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Public subnet with a route to an internet gateway
+  CloudFrontPrefixListId:
+    Type: String
+    Description: AWS-managed CloudFront origin-facing prefix list ID
+    AllowedPattern: '^pl-[0-9a-f]+$'
+  InstanceType:
+    Type: String
+    Description: Fixed-performance host size
+    Default: m7i.2xlarge
+    AllowedValues:
+      - m7i.2xlarge
+      - m7i.xlarge
+  UbuntuAmi:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Description: Canonical Ubuntu 24.04 amd64 EBS gp3 AMI parameter
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+
+Resources:
+  HostRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: gives the host SSM management access without SSH keys or embedded AWS credentials
+        must:
+          - Keep the trust principal limited to EC2
+          - Do not add application-secret access until a named secret is provisioned
+        mutable: change-with-constraints
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - ec2.amazonaws.com
+            Action:
+              - sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: !Sub '${AWS::StackName}-artifact-read'
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                Resource: !Sub '${ArtifactBucket.Arn}/*'
+      Tags:
+        - Key: Project
+          Value: SimSoccer
+
+  HostInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref HostRole
+
+  HostSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: permits CloudFront HTTP origin traffic only; blocks direct Internet and database access
+        must:
+          - Do not add SSH, PostgreSQL, or Redis ingress
+          - Keep HTTP ingress restricted to the CloudFront origin-facing prefix list
+        mutable: review-required
+    Properties:
+      GroupDescription: SimSoccer host, CloudFront origin only
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - Description: HTTP origin requests from CloudFront
+          IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourcePrefixListId: !Ref CloudFrontPrefixListId
+      SecurityGroupEgress:
+        - IpProtocol: '-1'
+          CidrIp: 0.0.0.0/0
+      Tags:
+        - Key: Project
+          Value: SimSoccer
+
+  Host:
+    Type: AWS::EC2::Instance
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: runs the complete Compose stack and colocated PostgreSQL/Redis; fixed-performance size avoids burst-credit surprises
+        must:
+          - Keep the root EBS volume encrypted and retained with the host
+          - Require IMDSv2 and keep its container hop limit at 2
+          - Do not expose management or database ports publicly
+        mutable: change-with-constraints
+        mutability:
+          InstanceType: review-required
+          ImageId: review-required
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      ImageId: !Ref UbuntuAmi
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref HostInstanceProfile
+      SubnetId: !Ref PublicSubnetId
+      SecurityGroupIds:
+        - !GetAtt HostSecurityGroup.GroupId
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpTokens: required
+        HttpPutResponseHopLimit: 2
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs:
+            VolumeSize: 200
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: false
+      Monitoring: false
+      UserData:
+        Fn::Base64:
+          Fn::Sub: |
+            #!/bin/bash
+            set -euo pipefail
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y docker.io docker-compose-v2 snapd
+            systemctl enable --now docker
+            systemctl enable --now snapd
+            snap list amazon-ssm-agent >/dev/null 2>&1 || snap install amazon-ssm-agent --classic
+            snap start --enable amazon-ssm-agent
+      Tags:
+        - Key: Name
+          Value: simsoccer-host
+        - Key: Project
+          Value: SimSoccer
+
+  HostAddress:
+    Type: AWS::EC2::EIP
+    DeletionPolicy: Retain
+    Properties:
+      Domain: vpc
+      Tags:
+        - Key: Name
+          Value: simsoccer-origin
+        - Key: Project
+          Value: SimSoccer
+
+  HostAddressAssociation:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt HostAddress.AllocationId
+      InstanceId: !Ref Host
+
+  ArtifactBucket:
+    Type: AWS::S3::Bucket
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: temporary private staging for the app source bundle uploaded from the workspace
+        must:
+          - Block public access and require TLS
+          - Encrypt stored objects and expire deployment artifacts
+        mutable: change-with-constraints
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireDeploymentArtifacts
+            Status: Enabled
+            ExpirationInDays: 7
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 7
+      Tags:
+        - Key: Project
+          Value: SimSoccer
+
+  ArtifactBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: enforce encrypted transport for access to temporary deployment artifacts
+        must:
+          - Deny every request that does not use TLS
+    Properties:
+      Bucket: !Ref ArtifactBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !GetAtt ArtifactBucket.Arn
+              - !Sub '${ArtifactBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+Outputs:
+  InstanceId:
+    Description: EC2 instance ID for Systems Manager administration
+    Value: !Ref Host
+  OriginAddress:
+    Description: Stable origin IPv4 address; do not point public DNS directly at it
+    Value: !Ref HostAddress
+  OriginDnsName:
+    Description: EC2 public DNS origin name for the later CloudFront distribution
+    Value: !GetAtt Host.PublicDnsName
+  SecurityGroupId:
+    Description: Origin security group ID
+    Value: !GetAtt HostSecurityGroup.GroupId
+  ArtifactBucketName:
+    Description: Private temporary source bundle bucket
+    Value: !Ref ArtifactBucket

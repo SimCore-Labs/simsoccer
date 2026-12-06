@@ -1,0 +1,163 @@
+{
+  "investors": [
+    {
+      "id": "acies-investments",
+      "name": "Acies Investments",
+      "firm": "Acies Investments",
+      "role": "Potential investor lead",
+      "email": "info@aciesacq.com",
+      "stage": [],
+      "check": "",
+      "sectors": [
+        "sports wagering",
+        "sports technology",
+        "iGaming",
+        "esports"
+      ],
+      "geo": [],
+      "last_deal": "",
+      "last_deal_date": "",
+      "sources": [
+        "https://aciesinvestments.com/",
+        "https://aciesinvestments.com/contact/"
+      ],
+      "personal_line": "Your focus on sports betting, sports tech, iGaming, and esports stood out to me.",
+      "fit": null,
+      "reasons": [],
+      "notes": "Official site confirms sector focus and publishes info@aciesacq.com. Stage, check size, and a recent comparable deal were not verified; no fit score assigned."
+    },
+    {
+      "id": "bitkraft-ventures",
+      "name": "BITKRAFT Ventures",
+      "firm": "BITKRAFT Ventures",
+      "role": "Potential investor lead",
+      "email": "",
+      "stage": [
+        "seed",
+        "series a",
+        "series b"
+      ],
+      "check": "",
+      "sectors": [
+        "gaming",
+        "interactive entertainment",
+        "esports"
+      ],
+      "geo": [
+        "Global"
+      ],
+      "last_deal": "",
+      "last_deal_date": "",
+      "sources": [
+        "https://www.bitkraft.vc/contact/",
+        "https://www.bitkraft.vc/portfolio/"
+      ],
+      "personal_line": "",
+      "fit": null,
+      "reasons": [],
+      "notes": "Official site describes investment from Seed through Series B and accepts pitches via a contact form; no public pitch email verified."
+    },
+    {
+      "id": "courtside-ventures",
+      "name": "Courtside Ventures",
+      "firm": "Courtside Ventures",
+      "role": "Potential investor lead",
+      "email": "hello@courtsidevc.com",
+      "stage": [
+        "early-stage"
+      ],
+      "check": "",
+      "sectors": [
+        "sports",
+        "digital media",
+        "fitness",
+        "gaming"
+      ],
+      "geo": [],
+      "last_deal": "",
+      "last_deal_date": "",
+      "sources": [
+        "https://www.courtsidevc.com/contact",
+        "https://www.courtsidevc.com/portfolio"
+      ],
+      "personal_line": "Your focus on early-stage sports and gaming companies caught my attention.",
+      "fit": null,
+      "reasons": [],
+      "notes": "Official contact page publishes hello@courtsidevc.com and says it prefers warm introductions. Check size and a recent comparable deal were not verified; no fit score assigned."
+    },
+    {
+      "id": "sharp-alpha-advisors",
+      "name": "Sharp Alpha Advisors",
+      "firm": "Sharp Alpha Advisors",
+      "role": "Potential investor lead",
+      "email": "",
+      "stage": [
+        "seed",
+        "series a"
+      ],
+      "check": "1M-10M",
+      "sectors": [
+        "competitive entertainment"
+      ],
+      "geo": [],
+      "last_deal": "",
+      "last_deal_date": "",
+      "sources": [
+        "https://sharpalpha.vc/"
+      ],
+      "personal_line": "",
+      "fit": null,
+      "reasons": [],
+      "notes": "Official site lists Seed and Series A funding of $1M-$10M for competitive entertainment; no public pitch email or sports-betting deal verified."
+    },
+    {
+      "id": "yolo-investments",
+      "name": "Yolo Investments",
+      "firm": "Yolo Investments",
+      "role": "Potential investor lead",
+      "email": "",
+      "stage": [
+        "late seed",
+        "series a",
+        "growth"
+      ],
+      "check": "",
+      "sectors": [
+        "iGaming",
+        "fintech",
+        "crypto"
+      ],
+      "geo": [],
+      "last_deal": "",
+      "last_deal_date": "",
+      "sources": [
+        "https://yolo.io/"
+      ],
+      "personal_line": "",
+      "fit": null,
+      "reasons": [],
+      "notes": "Official site lists iGaming, fintech, and crypto and provides a Send pitch form; its current fund targets late seed, Series A, and growth. No direct pitch email verified."
+    }
+  ],
+  "criteria": {
+    "stage": "seed",
+    "sectors": [
+      "Sports tech",
+      "simulation games",
+      "sports betting"
+    ],
+    "geo": [
+      "US",
+      "UK",
+      "Nigeria",
+      "Ghana"
+    ],
+    "check": {
+      "min": 60000,
+      "max": 600000
+    }
+  },
+  "ask": 1200000,
+  "generated": "2026-11-23",
+  "created_by": "seed-investors"
+}
