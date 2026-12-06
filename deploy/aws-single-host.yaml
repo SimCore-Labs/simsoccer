@@ -4,7 +4,7 @@ Description: >-
   encrypted EC2 host while limiting public origin traffic to CloudFront.
 Metadata:
   AWSToolsMetrics:
-    AWSAgentToolkit: aws-cloudformation@v3
+    AWSAgentToolkit: aws-cloudformation@3
   com.aws.cloudformation.Context:
     arch: EC2 host in public subnet; Docker Compose; CloudFront-only HTTP/HTTPS origin ingress; SSM admin
     must:
@@ -162,17 +162,16 @@ Resources:
             DeleteOnTermination: false
       Monitoring: false
       UserData:
-        Fn::Base64:
-          Fn::Sub: |
-            #!/bin/bash
-            set -euo pipefail
-            export DEBIAN_FRONTEND=noninteractive
-            apt-get update
-            apt-get install -y docker.io docker-compose-v2 snapd
-            systemctl enable --now docker
-            systemctl enable --now snapd
-            snap list amazon-ssm-agent >/dev/null 2>&1 || snap install amazon-ssm-agent --classic
-            snap start --enable amazon-ssm-agent
+        Fn::Base64: |
+          #!/bin/bash
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y docker.io docker-compose-v2 snapd
+          systemctl enable --now docker
+          systemctl enable --now snapd
+          snap list amazon-ssm-agent >/dev/null 2>&1 || snap install amazon-ssm-agent --classic
+          snap start --enable amazon-ssm-agent
       Tags:
         - Key: Name
           Value: simsoccer-host
@@ -182,6 +181,7 @@ Resources:
   HostAddress:
     Type: AWS::EC2::EIP
     DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Properties:
       Domain: vpc
       Tags:
@@ -205,6 +205,8 @@ Resources:
           - Block public access and require TLS
           - Encrypt stored objects and expire deployment artifacts
         mutable: change-with-constraints
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Properties:
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true

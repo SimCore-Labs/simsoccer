@@ -12,7 +12,7 @@ Docker volumes are not a backup. Before serving real users, configure and test
 off-host PostgreSQL backups and host-volume recovery. Compose does not create
 AWS resources; the CloudFormation template currently creates the host and
 temporary source-artifact bucket. `aws-cloudfront.yaml` creates the public edge
-distribution and WAF WebACL in `us-east-1`.
+distribution, WAF WebACL, and private request-log buckets in `us-east-1`.
 
 **Production traffic gate:** do not route real traffic until both viewer and
 origin TLS are verified. The origin certificate uses DNS-01 validation; because
@@ -59,9 +59,13 @@ AWS WAF, which is attached to this distribution, is separate: through January
 31, 2027, one WebACL, one rate-based rule, and one AWS managed rule group are
 about $7/month plus $0.60 per million inspected requests. The `t4g.medium`
 baseline plus that WAF configuration is about $52.48/month before request
-charges and data transfer beyond the free allowance. Shield Advanced is not
-enabled. The estimate also excludes EBS snapshots/backups, optional monitoring,
-and any paid Solana RPC or email-provider plan. One public IPv4 is charged at
+charges and data transfer beyond the free allowance. CloudFront and WAF request
+logs are stored in separate private, encrypted S3 buckets and expire after 30
+days; their storage and log-delivery charges vary with traffic. CloudFront
+access records omit cookies and query strings, and WAF logs redact authorization,
+cookie, API-key, and query-string fields. Shield Advanced is not enabled. The
+estimate also excludes EBS snapshots/backups, optional monitoring, and any paid
+Solana RPC or email-provider plan. One public IPv4 is charged at
 $0.005/hour. The estimate assumes a public subnet and direct instance
 connectivity, so it includes no NAT Gateway, load balancer, RDS, managed Redis,
 or Route 53 hosted zone. A basic VPC has no hourly VPC charge; NAT Gateways and

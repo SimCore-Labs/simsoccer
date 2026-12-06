@@ -1,17 +1,18 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
   SimSoccer public edge - terminates viewer TLS at CloudFront and uses a
-  TLS-protected, CloudFront-only origin.
+  TLS-protected, CloudFront-only origin with private, short-retention request logs.
 Metadata:
   AWSToolsMetrics:
     AWSAgentToolkit: aws-cloudformation@3
   com.aws.cloudformation.Context:
-    arch: CloudFront aliases for site/API -> one Caddy origin -> private app services
+    arch: CloudFront aliases for site/API -> one Caddy origin -> private app services; v2 access and WAF logs to private S3 buckets
     must:
       - Keep viewer HTTPS enforced and origin protocol HTTPS-only
       - Keep caching disabled for authenticated, dynamic API and WebSocket traffic
       - Forward Host, cookies, query strings, and headers for Caddy routing and auth
       - Keep WAF protection and the managed security response headers policy attached
+      - Keep request log retention limited and never log cookies, authorization headers, or query strings
 
 Parameters:
   SiteDomain:
@@ -77,6 +78,236 @@ Resources:
             MetricName: per-ip-rate-limit
             SampledRequestsEnabled: true
 
+  CloudFrontAccessLogBucket:
+    Type: AWS::S3::Bucket
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: stores CloudFront standard logging v2 access records for operational diagnosis
+        must:
+          - Keep the bucket private, encrypted, and limited to 30 days of logs
+          - Keep CloudFront request records free of cookies and query strings
+        mutable: change-with-constraints
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      OwnershipControls:
+        Rules:
+            - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+            - ServerSideEncryptionByDefault:
+                SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+            - Id: ExpireAccessLogs
+              Status: Enabled
+              ExpirationInDays: 30
+              NoncurrentVersionExpiration:
+                NoncurrentDays: 30
+      Tags:
+        - Key: Project
+          Value: SimSoccer
+        - Key: Purpose
+          Value: CloudFrontAccessLogs
+
+  CloudFrontAccessLogBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: permits only the CloudWatch Logs vended-log delivery source to write CloudFront records
+        must:
+          - Restrict log writes to this account's CloudFront delivery source
+          - Deny all non-TLS bucket requests
+        mutable: change-with-constraints
+    Properties:
+      Bucket: !Ref CloudFrontAccessLogBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+            - Sid: AllowDeliveryAclCheck
+              Effect: Allow
+              Principal:
+                Service: delivery.logs.amazonaws.com
+              Action:
+                - s3:GetBucketAcl
+                - s3:ListBucket
+              Resource: !GetAtt CloudFrontAccessLogBucket.Arn
+              Condition:
+                StringEquals:
+                  aws:SourceAccount: !Ref AWS::AccountId
+                ArnLike:
+                  aws:SourceArn: !GetAtt CloudFrontAccessLogSource.Arn
+            - Sid: AllowDeliveryWrite
+              Effect: Allow
+              Principal:
+                Service: delivery.logs.amazonaws.com
+              Action: s3:PutObject
+              Resource: !Sub '${CloudFrontAccessLogBucket.Arn}/AWSLogs/${AWS::AccountId}/CloudFront/*'
+              Condition:
+                StringEquals:
+                  s3:x-amz-acl: bucket-owner-full-control
+                  aws:SourceAccount: !Ref AWS::AccountId
+                ArnLike:
+                  aws:SourceArn: !GetAtt CloudFrontAccessLogSource.Arn
+            - Sid: DenyInsecureTransport
+              Effect: Deny
+              Principal: '*'
+              Action: s3:*
+              Resource:
+                - !GetAtt CloudFrontAccessLogBucket.Arn
+                - !Sub '${CloudFrontAccessLogBucket.Arn}/*'
+              Condition:
+                Bool:
+                  aws:SecureTransport: false
+
+  WafLogBucket:
+    Type: AWS::S3::Bucket
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: stores redacted WAF request records for security investigation
+        must:
+          - Keep the bucket name compatible with AWS WAF logging
+          - Keep the bucket private, encrypted, and limited to 30 days of logs
+        mutable: change-with-constraints
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub 'aws-waf-logs-simsoccer-${AWS::AccountId}-${AWS::Region}'
+      OwnershipControls:
+        Rules:
+            - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+            - ServerSideEncryptionByDefault:
+                SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+            - Id: ExpireWafLogs
+              Status: Enabled
+              ExpirationInDays: 30
+              NoncurrentVersionExpiration:
+                NoncurrentDays: 30
+      Tags:
+        - Key: Project
+          Value: SimSoccer
+        - Key: Purpose
+          Value: WafLogs
+
+  WafLogBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: permits AWS log delivery to write only this account's WAF records
+        must:
+          - Restrict delivery to the us-east-1 CloudWatch Logs service for this account
+          - Deny all non-TLS bucket requests
+        mutable: change-with-constraints
+    Properties:
+      Bucket: !Ref WafLogBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+            - Sid: AllowWafDeliveryAclCheck
+              Effect: Allow
+              Principal:
+                Service: delivery.logs.amazonaws.com
+              Action:
+                - s3:GetBucketAcl
+                - s3:ListBucket
+              Resource: !GetAtt WafLogBucket.Arn
+              Condition:
+                StringEquals:
+                  aws:SourceAccount: !Ref AWS::AccountId
+                ArnLike:
+                  aws:SourceArn: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:*'
+            - Sid: AllowWafDeliveryWrite
+              Effect: Allow
+              Principal:
+                Service: delivery.logs.amazonaws.com
+              Action: s3:PutObject
+              Resource: !Sub '${WafLogBucket.Arn}/AWSLogs/${AWS::AccountId}/*'
+              Condition:
+                StringEquals:
+                  s3:x-amz-acl: bucket-owner-full-control
+                  aws:SourceAccount: !Ref AWS::AccountId
+                ArnLike:
+                  aws:SourceArn: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:*'
+            - Sid: DenyInsecureTransport
+              Effect: Deny
+              Principal: '*'
+              Action: s3:*
+              Resource:
+                - !GetAtt WafLogBucket.Arn
+                - !Sub '${WafLogBucket.Arn}/*'
+              Condition:
+                Bool:
+                  aws:SecureTransport: false
+
+  AppWebAclLogging:
+    Type: AWS::WAFv2::LoggingConfiguration
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: records WAF decisions while redacting credentials and query parameters
+        must:
+          - Keep authorization, cookies, API-key headers, and query strings redacted
+          - Keep logs in the private 30-day-retention WAF bucket
+        mutable: change-with-constraints
+    Properties:
+      ResourceArn: !GetAtt AppWebAcl.Arn
+      LogDestinationConfigs:
+        - !GetAtt WafLogBucket.Arn
+      RedactedFields:
+        - SingleHeader:
+              Name: authorization
+        - SingleHeader:
+              Name: cookie
+        - SingleHeader:
+              Name: x-api-key
+        - SingleHeader:
+              Name: x-auth-token
+        - QueryString: {}
+
+  CloudFrontAccessLogSource:
+    Type: AWS::Logs::DeliverySource
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: registers the distribution as a CloudWatch vended access-log source
+        must:
+          - Use only the CloudFront ACCESS_LOGS source type
+        mutable: change-with-constraints
+    Properties:
+      Name: !Sub '${AWS::StackName}-cloudfront-access'
+      ResourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${AppDistribution}'
+      LogType: ACCESS_LOGS
+
+  CloudFrontAccessLogDestination:
+    Type: AWS::Logs::DeliveryDestination
+    DependsOn: CloudFrontAccessLogBucketPolicy
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: routes CloudFront access records to the private S3 bucket
+        must:
+          - Keep the destination in this account and use the encrypted log bucket
+        mutable: change-with-constraints
+    Properties:
+      Name: !Sub '${AWS::StackName}-cloudfront-s3'
+      DestinationResourceArn: !GetAtt CloudFrontAccessLogBucket.Arn
+      OutputFormat: json
+
   AppDistribution:
     Type: AWS::CloudFront::Distribution
     Metadata:
@@ -87,7 +318,11 @@ Resources:
           - Use HTTPS-only for CloudFront-to-Caddy traffic
           - Keep all API methods, viewer host, cookies, query strings, and headers forwarded
           - Keep caching disabled and the WebACL and managed security headers policy attached
+          - Keep standard v2 access logs enabled without cookies or query strings
         mutable: change-with-constraints
+      guard:
+        SuppressedRules:
+          - CLOUDFRONT_ACCESSLOGS_ENABLED
     Properties:
       DistributionConfig:
         Enabled: true
@@ -134,6 +369,41 @@ Resources:
         IPV6Enabled: true
         WebACLId: !GetAtt AppWebAcl.Arn
 
+  CloudFrontAccessLogDelivery:
+    Type: AWS::Logs::Delivery
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: delivers privacy-filtered CloudFront request diagnostics to S3
+        must:
+          - Do not include cookies or query-string fields in records
+          - Keep delivery associated with this distribution's access log source
+        mutable: change-with-constraints
+    Properties:
+      DeliverySourceName: !Ref CloudFrontAccessLogSource
+      DeliveryDestinationArn: !GetAtt CloudFrontAccessLogDestination.Arn
+      RecordFields:
+        - date
+        - time
+        - x-edge-location
+        - sc-bytes
+        - c-ip
+        - cs-method
+        - cs(Host)
+        - cs-uri-stem
+        - sc-status
+        - x-edge-result-type
+        - x-edge-request-id
+        - x-host-header
+        - cs-protocol
+        - time-taken
+        - ssl-protocol
+        - x-edge-response-result-type
+        - cs-protocol-version
+        - time-to-first-byte
+        - x-edge-detailed-result-type
+        - sc-content-type
+        - sc-content-len
+
 Outputs:
   DistributionId:
     Description: CloudFront distribution ID
@@ -144,3 +414,9 @@ Outputs:
   WebAclArn:
     Description: WAF WebACL attached to the distribution
     Value: !GetAtt AppWebAcl.Arn
+  WafLogBucketName:
+    Description: Private WAF log bucket with 30-day retention
+    Value: !Ref WafLogBucket
+  CloudFrontLogBucketName:
+    Description: Private CloudFront access log bucket with 30-day retention
+    Value: !Ref CloudFrontAccessLogBucket
