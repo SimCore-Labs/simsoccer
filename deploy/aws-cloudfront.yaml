@@ -1,0 +1,146 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  SimSoccer public edge - terminates viewer TLS at CloudFront and uses a
+  TLS-protected, CloudFront-only origin.
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+  com.aws.cloudformation.Context:
+    arch: CloudFront aliases for site/API -> one Caddy origin -> private app services
+    must:
+      - Keep viewer HTTPS enforced and origin protocol HTTPS-only
+      - Keep caching disabled for authenticated, dynamic API and WebSocket traffic
+      - Forward Host, cookies, query strings, and headers for Caddy routing and auth
+      - Keep WAF protection and the managed security response headers policy attached
+
+Parameters:
+  SiteDomain:
+    Type: String
+    Default: simsoccer.uselog.xyz
+    Description: Public website hostname on the issued ACM certificate
+  ApiDomain:
+    Type: String
+    Default: api.simsoccer.uselog.xyz
+    Description: Public API hostname on the issued ACM certificate
+  OriginDomain:
+    Type: String
+    Default: origin.simsoccer.uselog.xyz
+    Description: DNS name resolving directly to the host and covered by its TLS certificate
+  ViewerCertificateArn:
+    Type: String
+    Description: Issued ACM certificate ARN from us-east-1 covering SiteDomain and ApiDomain
+    AllowedPattern: '^arn:aws:acm:us-east-1:[0-9]{12}:certificate/[0-9a-f-]+$'
+
+Resources:
+  AppWebAcl:
+    Type: AWS::WAFv2::WebACL
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: bounds per-IP request floods and applies AWS common exploit protections at the public edge
+        must:
+          - Keep rate limiting and common-rule protections enabled on the distribution
+          - Keep sampled requests and CloudWatch metrics enabled for visibility
+        mutable: change-with-constraints
+    Properties:
+      Name: !Sub '${AWS::StackName}-web-acl'
+      Scope: CLOUDFRONT
+      DefaultAction:
+        Allow: {}
+      VisibilityConfig:
+        CloudWatchMetricsEnabled: true
+        MetricName: !Sub '${AWS::StackName}-web-acl'
+        SampledRequestsEnabled: true
+      Rules:
+        - Name: AWSManagedCommonRuleSet
+          Priority: 0
+          OverrideAction:
+            None: {}
+          Statement:
+            ManagedRuleGroupStatement:
+              Name: AWSManagedRulesCommonRuleSet
+              VendorName: AWS
+          VisibilityConfig:
+            CloudWatchMetricsEnabled: true
+            MetricName: common-rules
+            SampledRequestsEnabled: true
+        - Name: PerIpRateLimit
+          Priority: 1
+          Action:
+            Block: {}
+          Statement:
+            RateBasedStatement:
+              AggregateKeyType: IP
+              EvaluationWindowSec: 300
+              Limit: 10000
+          VisibilityConfig:
+            CloudWatchMetricsEnabled: true
+            MetricName: per-ip-rate-limit
+            SampledRequestsEnabled: true
+
+  AppDistribution:
+    Type: AWS::CloudFront::Distribution
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: serves website and API hostnames through one edge; managed no-cache policy preserves auth, API, and WebSocket semantics
+        must:
+          - Keep the origin domain matched to the origin certificate and DNS record
+          - Use HTTPS-only for CloudFront-to-Caddy traffic
+          - Keep all API methods, viewer host, cookies, query strings, and headers forwarded
+          - Keep caching disabled and the WebACL and managed security headers policy attached
+        mutable: change-with-constraints
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: SimSoccer site and API
+        Aliases:
+          - !Ref SiteDomain
+          - !Ref ApiDomain
+        Origins:
+          - Id: SimSoccerOrigin
+            DomainName: !Ref OriginDomain
+            CustomOriginConfig:
+              HTTPPort: 80
+              HTTPSPort: 443
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols:
+                - TLSv1.2
+              OriginReadTimeout: 60
+              OriginKeepaliveTimeout: 5
+        DefaultCacheBehavior:
+          TargetOriginId: SimSoccerOrigin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+            - PUT
+            - PATCH
+            - POST
+            - DELETE
+          CachedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          Compress: true
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+        PriceClass: PriceClass_All
+        ViewerCertificate:
+          AcmCertificateArn: !Ref ViewerCertificateArn
+          MinimumProtocolVersion: TLSv1.2_2021
+          SslSupportMethod: sni-only
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        WebACLId: !GetAtt AppWebAcl.Arn
+
+Outputs:
+  DistributionId:
+    Description: CloudFront distribution ID
+    Value: !Ref AppDistribution
+  DistributionDomainName:
+    Description: CloudFront target for the site and API DNS CNAME records
+    Value: !GetAtt AppDistribution.DomainName
+  WebAclArn:
+    Description: WAF WebACL attached to the distribution
+    Value: !GetAtt AppWebAcl.Arn

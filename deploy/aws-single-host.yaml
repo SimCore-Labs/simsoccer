@@ -6,11 +6,11 @@ Metadata:
   AWSToolsMetrics:
     AWSAgentToolkit: aws-cloudformation@v3
   com.aws.cloudformation.Context:
-    arch: EC2 host in public subnet; Docker Compose; CloudFront-only origin ingress; SSM admin
+    arch: EC2 host in public subnet; Docker Compose; CloudFront-only HTTP/HTTPS origin ingress; SSM admin
     must:
       - Keep database and Redis ports private to the host
       - Use Systems Manager instead of public SSH
-      - Keep origin ingress limited to the CloudFront origin-facing prefix list
+      - Keep TCP 80 and 443 origin ingress limited to the CloudFront origin-facing prefix list
 
 Parameters:
   VpcId:
@@ -25,12 +25,13 @@ Parameters:
     AllowedPattern: '^pl-[0-9a-f]+$'
   InstanceType:
     Type: String
-    Description: Host size; t4g.large prioritizes the approximate 80 USD monthly budget
-    Default: t4g.large
+    Description: Host size; t4g.medium is the initial low-traffic candidate with 4 GiB RAM
+    Default: t4g.medium
     AllowedValues:
       - m7i.2xlarge
       - m7i.xlarge
       - t3.large
+      - t4g.medium
       - t4g.large
   UbuntuAmi:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
@@ -43,6 +44,9 @@ Conditions:
       - Fn::Equals:
           - !Ref InstanceType
           - t3.large
+      - Fn::Equals:
+          - !Ref InstanceType
+          - t4g.medium
       - Fn::Equals:
           - !Ref InstanceType
           - t4g.large
@@ -92,19 +96,24 @@ Resources:
     Type: AWS::EC2::SecurityGroup
     Metadata:
       com.aws.cloudformation.Context:
-        why: permits CloudFront HTTP origin traffic only; blocks direct Internet and database access
+        why: permits CloudFront HTTP/HTTPS origin traffic only; blocks direct Internet and database access
         must:
           - Do not add SSH, PostgreSQL, or Redis ingress
-          - Keep HTTP ingress restricted to the CloudFront origin-facing prefix list
+          - Keep TCP 80 and 443 ingress restricted to the CloudFront origin-facing prefix list
         mutable: review-required
     Properties:
-      GroupDescription: SimSoccer host, CloudFront origin only
+      GroupDescription: SimSoccer host, CloudFront HTTPS origin only
       VpcId: !Ref VpcId
       SecurityGroupIngress:
-        - Description: HTTP origin requests from CloudFront
+        - Description: HTTP origin redirects from CloudFront
           IpProtocol: tcp
           FromPort: 80
           ToPort: 80
+          SourcePrefixListId: !Ref CloudFrontPrefixListId
+        - Description: HTTPS origin requests from CloudFront
+          IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
           SourcePrefixListId: !Ref CloudFrontPrefixListId
       SecurityGroupEgress:
         - IpProtocol: '-1'
@@ -247,10 +256,10 @@ Outputs:
     Description: EC2 instance ID for Systems Manager administration
     Value: !Ref Host
   OriginAddress:
-    Description: Stable origin IPv4 address; do not point public DNS directly at it
+    Description: Stable origin IPv4 address for origin.simsoccer.uselog.xyz only
     Value: !Ref HostAddress
   OriginDnsName:
-    Description: EC2 public DNS origin name for the later CloudFront distribution
+    Description: EC2 public DNS name for host administration and diagnostics
     Value: !GetAtt Host.PublicDnsName
   SecurityGroupId:
     Description: Origin security group ID

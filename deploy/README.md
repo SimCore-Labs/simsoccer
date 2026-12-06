@@ -4,56 +4,68 @@ This Compose stack runs the Next.js site, world API and simulation, Accounts
 API, settlement API and worker, PostgreSQL, Redis, and Caddy on one Linux host.
 PostgreSQL and Redis are private to the Compose network and persist in Docker
 volumes. CloudFront is intended to terminate viewer HTTPS; Caddy routes
-CloudFront origin requests by hostname/path.
+CloudFront origin requests by hostname/path over HTTPS using a DNS-validated
+origin certificate.
 
 This is a single-host design: host failure takes the whole application offline.
 Docker volumes are not a backup. Before serving real users, configure and test
 off-host PostgreSQL backups and host-volume recovery. Compose does not create
 AWS resources; the CloudFormation template currently creates the host and
-temporary source-artifact bucket only.
+temporary source-artifact bucket. `aws-cloudfront.yaml` creates the public edge
+distribution and WAF WebACL in `us-east-1`.
 
-**Production traffic gate:** the current Caddy origin listener is HTTP-only.
-CloudFront's certificate protects browser-to-CloudFront traffic, not the
-CloudFront-to-EC2 hop. Do not send authentication, account, or payment traffic
-through this origin until that hop is protected with TLS or another private,
-authenticated transport.
+**Production traffic gate:** do not route real traffic until both viewer and
+origin TLS are verified. The origin certificate uses DNS-01 validation; because
+the DNS provider is not configured for API access, renewal requires manually
+adding the new TXT challenge when Certbot requests it.
 
 ## Suggested AWS host and monthly estimate
 
-The budget-sized selection is `t4g.large` in `eu-north-1` (2 vCPU, 8 GiB RAM)
-with a 200 GiB encrypted gp3 EBS volume. It is ARM64 and uses standard CPU-credit
-mode to avoid surplus-credit charges; sustained CPU demand can be throttled.
-The existing application images must be rebuilt for ARM64 before they can run
-on this host. This is a low-traffic starting point, not a measured capacity
-guarantee for the simulation and colocated database.
+The initial lower-cost candidate is `t4g.medium` in `eu-north-1` (2 vCPU,
+4 GiB RAM) with the existing 200 GiB encrypted gp3 EBS volume. It is ARM64 and
+uses standard CPU-credit mode to avoid surplus-credit charges; sustained CPU
+demand can be throttled. `t4g.small` has only 2 GiB and is not the recommended
+starting size for colocating the frontend, APIs, PostgreSQL, and Redis. The
+application images are built for ARM64. This is a low-traffic candidate, not a
+measured capacity guarantee; validate memory, CPU, and health under realistic
+load before treating it as sufficient.
 
 Using AWS's regional On-Demand price list queried 2026-12-06 and a standard
 730-hour month, the estimated baseline is:
 
 | Host | EC2 compute | 200 GiB gp3 | One public IPv4 | Baseline total |
 |---|---:|---:|---:|---:|
-| `t4g.large` (selected budget option) | $50.22 | $16.72 | $3.65 | **$70.59/month** |
+| `t4g.small` (2 GiB; not recommended for the full colocated stack) | $12.56 | $16.72 | $3.65 | **$32.93/month** |
+| `t4g.medium` (initial low-traffic candidate) | $25.11 | $16.72 | $3.65 | **$45.48/month** |
+| `t4g.large` (8 GiB fallback) | $50.22 | $16.72 | $3.65 | **$70.59/month** |
 | `t3.large` (x86 alternative) | $63.07 | $16.72 | $3.65 | **$83.44/month** |
 | `m7i.large` (fixed performance) | $78.18 | $16.72 | $3.65 | **$98.55/month** |
 | `m7i.xlarge` | $156.37 | $16.72 | $3.65 | **$176.74/month** |
 | `m7i.2xlarge` (higher-headroom option) | $312.73 | $16.72 | $3.65 | **$333.10/month** |
 
 The `$78.18` figure is the `m7i.large` compute charge alone, not its total
-baseline. The selected `t4g.large` is below the approximate $78 monthly target
-including the host disk and public IPv4. Both T-series choices are burstable;
-standard CPU-credit mode avoids extra credit charges at the cost of throttling
-under sustained load. The ARM image build is required before switching the
-running host.
+baseline. The `t4g.medium` estimate is about `$45.48/month` including the
+existing disk and public IPv4. Both T-series choices are burstable; standard
+CPU-credit mode avoids extra credit charges at the cost of throttling under
+sustained load. Build and verify the images before resizing the running host;
+move back to `t4g.large` if the all-in-one workload shows memory pressure,
+failed health checks, or sustained CPU throttling.
 
 These are list-price estimates before taxes, discounts, credits, and variable
-usage. They exclude CloudFront requests and data transfer, internet data
-transfer above AWS's aggregate monthly free allowance, EBS snapshots/backups,
-optional monitoring, and any paid Solana RPC or email-provider plan. One public
-IPv4 is charged at $0.005/hour. The estimate assumes a public subnet and direct
-instance connectivity, so it includes no NAT Gateway, load balancer, RDS,
-managed Redis, or Route 53 hosted zone. A basic VPC has no hourly VPC charge;
-NAT Gateways and some optional networking features do. DNS remains at your
-cPanel provider.
+usage. CloudFront pay-as-you-go has no fixed distribution fee; AWS currently
+includes 1 TB of transfer out and 10 million HTTP/HTTPS requests per month in
+its Always Free tier. Usage above that is billed by region and request type.
+AWS WAF, which is attached to this distribution, is separate: through January
+31, 2027, one WebACL, one rate-based rule, and one AWS managed rule group are
+about $7/month plus $0.60 per million inspected requests. The `t4g.medium`
+baseline plus that WAF configuration is about $52.48/month before request
+charges and data transfer beyond the free allowance. Shield Advanced is not
+enabled. The estimate also excludes EBS snapshots/backups, optional monitoring,
+and any paid Solana RPC or email-provider plan. One public IPv4 is charged at
+$0.005/hour. The estimate assumes a public subnet and direct instance
+connectivity, so it includes no NAT Gateway, load balancer, RDS, managed Redis,
+or Route 53 hosted zone. A basic VPC has no hourly VPC charge; NAT Gateways and
+some optional networking features do. DNS remains at your cPanel provider.
 
 AWS sources: [T4g](https://aws.amazon.com/ec2/instance-types/t4/),
 [M7i and M7i-flex](https://aws.amazon.com/ec2/instance-types/m7i/),
@@ -67,19 +79,28 @@ AWS sources: [T4g](https://aws.amazon.com/ec2/instance-types/t4/),
   Docker Compose v2 plugin.
 - 200 GiB encrypted gp3 EBS storage for the OS, images, database, and Redis.
 - A stable public IPv4 address. Do not expose PostgreSQL or Redis ports.
-- Inbound TCP 80 to the host from CloudFront's managed origin-facing prefix
-  list; the host does not accept public HTTPS or SSH.
+- Inbound TCP 80 and 443 to the host from CloudFront's managed origin-facing
+  prefix list; the host does not accept direct public web traffic or SSH.
 - Use `simsoccer.uselog.xyz` for the website and
-  `api.simsoccer.uselog.xyz` for the API. Do not point either hostname directly
-  at the host's Elastic IP.
+  `api.simsoccer.uselog.xyz` for the API. Keep
+  `origin.simsoccer.uselog.xyz` pointed at the host's Elastic IP; do not point
+  the site or API hostname directly at the host.
 
-Request an ACM certificate in `us-east-1` for both hostnames, add ACM's DNS
-validation CNAME records in cPanel, and wait for the certificate to become
-`ISSUED` before creating the CloudFront distribution. The distribution should
-redirect viewers to HTTPS, forward the viewer `Host`, cookies, query strings,
-and headers, disable caching, allow API methods, and support WebSockets. After
-the distribution is deployed, create CNAME records for both hostnames pointing
-to its `*.cloudfront.net` domain name.
+The ACM certificate for the website and API hostnames must be `ISSUED` in
+`us-east-1`. The origin needs a trusted TLS certificate for
+`origin.simsoccer.uselog.xyz`; this host uses Certbot DNS-01 validation. Deploy
+the host template first, then the edge template in `us-east-1`, passing the
+issued ACM certificate ARN. The distribution redirects viewers to HTTPS,
+forwards the viewer `Host`, cookies, query strings, and headers, disables
+caching, allows API methods, supports WebSockets, and attaches WAF protections
+and AWS's managed security response headers policy.
+
+After CloudFront is deployed, create CNAME records in cPanel for
+`simsoccer.uselog.xyz` and `api.simsoccer.uselog.xyz`, both pointing to the
+distribution's `*.cloudfront.net` domain name. Leave the `origin` A record
+pointing to the host's Elastic IP. The DNS-01 origin certificate expires every
+90 days; add each renewal TXT challenge before resuming Certbot, then reload
+Caddy so it uses the renewed certificate.
 
 ## Configure without putting secrets in Git or chat
 
@@ -139,9 +160,12 @@ docker compose ps
 docker compose logs --tail=100 backend accounts settlement frontend caddy
 ```
 
-Only Caddy publishes port 80. The database, Redis, and application ports are not
+Only Caddy publishes ports 80 and 443. The database, Redis, and application ports are not
 published to the host. Caddy serves the website on `SITE_DOMAIN`; on
 `API_DOMAIN`, it routes account/auth paths to Accounts API, settlement paths
 to Settlement API, and remaining API/WebSocket requests to the world backend.
 The frontend's public API and WebSocket URLs are build-time values, so rebuild
 the frontend after changing either domain.
+
+Current pricing: [CloudFront](https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/)
+and [AWS WAF](https://aws.amazon.com/waf/pricing/).

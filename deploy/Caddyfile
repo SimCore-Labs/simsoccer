@@ -1,9 +1,15 @@
-http://{$SITE_DOMAIN} {
+http://{$SITE_DOMAIN}, http://{$API_DOMAIN} {
+	redir https://{host}{uri} permanent
+}
+
+{$SITE_DOMAIN} {
+	tls /etc/letsencrypt/live/simsoccer-origin/fullchain.pem /etc/letsencrypt/live/simsoccer-origin/privkey.pem
 	encode zstd gzip
 	reverse_proxy frontend:3000
 }
 
-http://{$API_DOMAIN} {
+{$API_DOMAIN} {
+	tls /etc/letsencrypt/live/simsoccer-origin/fullchain.pem /etc/letsencrypt/live/simsoccer-origin/privkey.pem
 	encode zstd gzip
 
 	@accounts path /api/auth/* /api/account/*
@@ -19,4 +25,9 @@ http://{$API_DOMAIN} {
 	handle {
 		reverse_proxy backend:8080
 	}
+}
+
+{$ORIGIN_DOMAIN} {
+	tls /etc/letsencrypt/live/simsoccer-origin/fullchain.pem /etc/letsencrypt/live/simsoccer-origin/privkey.pem
+	respond "not found" 404
 }
