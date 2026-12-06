@@ -3,12 +3,20 @@
 This Compose stack runs the Next.js site, world API and simulation, Accounts
 API, settlement API and worker, PostgreSQL, Redis, and Caddy on one Linux host.
 PostgreSQL and Redis are private to the Compose network and persist in Docker
-volumes. Caddy terminates HTTPS and routes traffic by hostname/path.
+volumes. CloudFront is intended to terminate viewer HTTPS; Caddy routes
+CloudFront origin requests by hostname/path.
 
 This is a single-host design: host failure takes the whole application offline.
 Docker volumes are not a backup. Before serving real users, configure and test
-off-host PostgreSQL backups and host-volume recovery. This setup does not create
-AWS resources.
+off-host PostgreSQL backups and host-volume recovery. Compose does not create
+AWS resources; the CloudFormation template currently creates the host and
+temporary source-artifact bucket only.
+
+**Production traffic gate:** the current Caddy origin listener is HTTP-only.
+CloudFront's certificate protects browser-to-CloudFront traffic, not the
+CloudFront-to-EC2 hop. Do not send authentication, account, or payment traffic
+through this origin until that hop is protected with TLS or another private,
+authenticated transport.
 
 ## Suggested AWS host and monthly estimate
 
@@ -30,13 +38,14 @@ Using AWS's regional On-Demand price list published 2026-12-03 and a standard
 | `m7i.xlarge` | $156.37 | $16.72 | $3.65 | **$176.74/month** |
 
 These are list-price estimates before taxes, discounts, credits, and variable
-usage. They exclude internet data transfer above AWS's aggregate monthly free
-allowance, EBS snapshots/backups, optional monitoring, and any paid Solana RPC
-or email-provider plan. One public IPv4 is charged at $0.005/hour. The estimate
-assumes a public subnet and direct instance connectivity, so it includes no
-NAT Gateway, load balancer, RDS, managed Redis, or Route 53 hosted zone. A basic
-VPC has no hourly VPC charge; NAT Gateways and some optional networking features
-do. DNS remains at your cPanel provider.
+usage. They exclude CloudFront requests and data transfer, internet data
+transfer above AWS's aggregate monthly free allowance, EBS snapshots/backups,
+optional monitoring, and any paid Solana RPC or email-provider plan. One public
+IPv4 is charged at $0.005/hour. The estimate assumes a public subnet and direct
+instance connectivity, so it includes no NAT Gateway, load balancer, RDS,
+managed Redis, or Route 53 hosted zone. A basic VPC has no hourly VPC charge;
+NAT Gateways and some optional networking features do. DNS remains at your
+cPanel provider.
 
 AWS sources: [M7i and M7i-flex](https://aws.amazon.com/ec2/instance-types/m7i/),
 [EC2 On-Demand pricing](https://aws.amazon.com/ec2/pricing/on-demand/),
@@ -49,11 +58,19 @@ AWS sources: [M7i and M7i-flex](https://aws.amazon.com/ec2/instance-types/m7i/),
   Docker Compose v2 plugin.
 - 200 GiB encrypted gp3 EBS storage for the OS, images, database, and Redis.
 - A stable public IPv4 address. Do not expose PostgreSQL or Redis ports.
-- Inbound TCP 80 and 443 to the host; outbound HTTPS for image pulls, email,
-  Solana RPC, and ACME certificate issuance.
+- Inbound TCP 80 to the host from CloudFront's managed origin-facing prefix
+  list; the host does not accept public HTTPS or SSH.
 - Use `simsoccer.uselog.xyz` for the website and
-  `api.simsoccer.uselog.xyz` for the API. Set both DNS A records to the host's
-  public IPv4 address before starting Caddy.
+  `api.simsoccer.uselog.xyz` for the API. Do not point either hostname directly
+  at the host's Elastic IP.
+
+Request an ACM certificate in `us-east-1` for both hostnames, add ACM's DNS
+validation CNAME records in cPanel, and wait for the certificate to become
+`ISSUED` before creating the CloudFront distribution. The distribution should
+redirect viewers to HTTPS, forward the viewer `Host`, cookies, query strings,
+and headers, disable caching, allow API methods, and support WebSockets. After
+the distribution is deployed, create CNAME records for both hostnames pointing
+to its `*.cloudfront.net` domain name.
 
 ## Configure without putting secrets in Git or chat
 
@@ -113,7 +130,7 @@ docker compose ps
 docker compose logs --tail=100 backend accounts settlement frontend caddy
 ```
 
-Only Caddy publishes ports. The database, Redis, and application ports are not
+Only Caddy publishes port 80. The database, Redis, and application ports are not
 published to the host. Caddy serves the website on `SITE_DOMAIN`; on
 `API_DOMAIN`, it routes account/auth paths to Accounts API, settlement paths
 to Settlement API, and remaining API/WebSocket requests to the world backend.
