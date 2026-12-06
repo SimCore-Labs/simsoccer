@@ -259,6 +259,7 @@ Resources:
 
   AppWebAclLogging:
     Type: AWS::WAFv2::LoggingConfiguration
+    DependsOn: WafLogBucketPolicy
     Metadata:
       com.aws.cloudformation.Context:
         why: records WAF decisions while redacting credentials and query parameters
