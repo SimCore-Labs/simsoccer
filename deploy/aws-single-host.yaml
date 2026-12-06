@@ -117,22 +117,30 @@ Resources:
         - Key: Project
           Value: SimSoccer
 
-  HostHttpsIngress:
-    Type: AWS::EC2::SecurityGroupIngress
+  HostHttpsSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
     Metadata:
       com.aws.cloudformation.Context:
-        why: adds HTTPS origin access without changing the existing EC2 instance attachment
+        why: permits CloudFront HTTPS origin traffic on a separate group to stay within prefix-list rule quotas
         must:
           - Allow only TCP 443 from the CloudFront origin-facing prefix list
           - Do not add SSH, PostgreSQL, Redis, or direct Internet ingress
         mutable: review-required
     Properties:
-      Description: HTTPS origin requests from CloudFront
-      GroupId: !GetAtt HostSecurityGroup.GroupId
-      IpProtocol: tcp
-      FromPort: 443
-      ToPort: 443
-      SourcePrefixListId: !Ref CloudFrontPrefixListId
+      GroupDescription: SimSoccer host, CloudFront HTTPS origin only
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - Description: HTTPS origin requests from CloudFront
+          IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          SourcePrefixListId: !Ref CloudFrontPrefixListId
+      SecurityGroupEgress:
+        - IpProtocol: '-1'
+          CidrIp: 0.0.0.0/0
+      Tags:
+        - Key: Project
+          Value: SimSoccer
 
   Host:
     Type: AWS::EC2::Instance
@@ -161,6 +169,7 @@ Resources:
       SubnetId: !Ref PublicSubnetId
       SecurityGroupIds:
         - !GetAtt HostSecurityGroup.GroupId
+        - !GetAtt HostHttpsSecurityGroup.GroupId
       MetadataOptions:
         HttpEndpoint: enabled
         HttpTokens: required
