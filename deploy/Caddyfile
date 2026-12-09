@@ -1,14 +1,39 @@
-http://{$SITE_DOMAIN}, http://{$API_DOMAIN} {
+http://{$SITE_DOMAIN}, http://{$API_DOMAIN}, http://{$LEGACY_SITE_DOMAIN}, http://{$LEGACY_API_DOMAIN} {
 	redir https://{host}{uri} permanent
 }
 
 {$SITE_DOMAIN} {
+	tls /etc/letsencrypt/live/simsoccer-muizdev-origin/fullchain.pem /etc/letsencrypt/live/simsoccer-muizdev-origin/privkey.pem
+	encode zstd gzip
+	reverse_proxy frontend:3000
+}
+
+{$LEGACY_SITE_DOMAIN} {
 	tls /etc/letsencrypt/live/simsoccer-origin/fullchain.pem /etc/letsencrypt/live/simsoccer-origin/privkey.pem
 	encode zstd gzip
 	reverse_proxy frontend:3000
 }
 
 {$API_DOMAIN} {
+	tls /etc/letsencrypt/live/simsoccer-muizdev-origin/fullchain.pem /etc/letsencrypt/live/simsoccer-muizdev-origin/privkey.pem
+	encode zstd gzip
+
+	@accounts path /api/auth/* /api/account/*
+	handle @accounts {
+		reverse_proxy accounts:8090
+	}
+
+	@settlement path /api/settlement/* /health/live /health/ready
+	handle @settlement {
+		reverse_proxy settlement:8091
+	}
+
+	handle {
+		reverse_proxy backend:8080
+	}
+}
+
+{$LEGACY_API_DOMAIN} {
 	tls /etc/letsencrypt/live/simsoccer-origin/fullchain.pem /etc/letsencrypt/live/simsoccer-origin/privkey.pem
 	encode zstd gzip
 
@@ -28,6 +53,11 @@ http://{$SITE_DOMAIN}, http://{$API_DOMAIN} {
 }
 
 {$ORIGIN_DOMAIN} {
+	tls /etc/letsencrypt/live/simsoccer-muizdev-origin/fullchain.pem /etc/letsencrypt/live/simsoccer-muizdev-origin/privkey.pem
+	respond "not found" 404
+}
+
+{$LEGACY_ORIGIN_DOMAIN} {
 	tls /etc/letsencrypt/live/simsoccer-origin/fullchain.pem /etc/letsencrypt/live/simsoccer-origin/privkey.pem
 	respond "not found" 404
 }

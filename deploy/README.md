@@ -11,8 +11,11 @@ This is a single-host design: host failure takes the whole application offline.
 Docker volumes are not a backup. Before serving real users, configure and test
 off-host PostgreSQL backups and host-volume recovery. Compose does not create
 AWS resources; the CloudFormation template currently creates the host and
-temporary source-artifact bucket. `aws-cloudfront.yaml` creates the public edge
-distribution, WAF WebACL, and private request-log buckets in `us-east-1`.
+temporary source-artifact bucket. `aws-cloudfront.yaml` creates the original
+public edge distribution, WAF WebACL, and private request-log buckets in
+`us-east-1`. `aws-cloudfront-muizdev.yaml` creates a separate temporary edge
+distribution for `muizdev.xyz` and reuses the existing WAF, leaving the
+`uselog.xyz` distribution unchanged.
 
 **Production traffic gate:** do not route real traffic until both viewer and
 origin TLS are verified. The origin certificate uses DNS-01 validation; because
@@ -85,26 +88,28 @@ AWS sources: [T4g](https://aws.amazon.com/ec2/instance-types/t4/),
 - A stable public IPv4 address. Do not expose PostgreSQL or Redis ports.
 - Inbound TCP 80 and 443 to the host from CloudFront's managed origin-facing
   prefix list; the host does not accept direct public web traffic or SSH.
-- Use `simsoccer.uselog.xyz` for the website and
-  `api.simsoccer.uselog.xyz` for the API. Keep
-  `origin.simsoccer.uselog.xyz` pointed at the host's Elastic IP; do not point
-  the site or API hostname directly at the host.
+- Use `simsoccer.muizdev.xyz` and `api.simsoccer.muizdev.xyz` as the temporary
+  website and API names. Keep the existing `simsoccer.uselog.xyz` and
+  `api.simsoccer.uselog.xyz` names in parallel. Point both origin names,
+  `origin.simsoccer.muizdev.xyz` and `origin.simsoccer.uselog.xyz`, at the
+  host's Elastic IP; do not point either website or API name directly at it.
 
-The ACM certificate for the website and API hostnames must be `ISSUED` in
-`us-east-1`. The origin needs a trusted TLS certificate for
-`origin.simsoccer.uselog.xyz`; this host uses Certbot DNS-01 validation. Deploy
-the host template first, then the edge template in `us-east-1`, passing the
-issued ACM certificate ARN. The distribution redirects viewers to HTTPS,
-forwards the viewer `Host`, cookies, query strings, and headers, disables
-caching, allows API methods, supports WebSockets, and attaches WAF protections
-and AWS's managed security response headers policy.
+The ACM certificate for the temporary website and API aliases must be `ISSUED`
+in `us-east-1`. The new origin needs a trusted TLS certificate for
+`origin.simsoccer.muizdev.xyz`; this host uses Certbot DNS-01 validation. Deploy
+the new edge template in `us-east-1`, passing the issued ACM certificate ARN
+and the existing production WAF ARN. The distribution redirects viewers to
+HTTPS, forwards the viewer `Host`, cookies, query strings, and headers,
+disables caching, allows API methods, supports WebSockets, and attaches WAF
+protections and AWS's managed security response headers policy.
 
-After CloudFront is deployed, create CNAME records in cPanel for
-`simsoccer.uselog.xyz` and `api.simsoccer.uselog.xyz`, both pointing to the
-distribution's `*.cloudfront.net` domain name. Leave the `origin` A record
-pointing to the host's Elastic IP. The DNS-01 origin certificate expires every
-90 days; add each renewal TXT challenge before resuming Certbot, then reload
-Caddy so it uses the renewed certificate.
+After the new distribution is deployed, create CNAME records for
+`simsoccer.muizdev.xyz` and `api.simsoccer.muizdev.xyz`, both pointing to its
+`*.cloudfront.net` domain name. Keep the existing `uselog.xyz` aliases pointed
+at their current distribution. Keep both origin A records pointed at the host's
+Elastic IP. The DNS-01 origin certificate expires every 90 days; add each
+renewal TXT challenge before resuming Certbot, then reload Caddy so it uses the
+renewed certificate.
 
 ## Configure without putting secrets in Git or chat
 

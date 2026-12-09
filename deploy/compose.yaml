@@ -64,7 +64,7 @@ services:
       AUTH_ISSUER: https://${API_DOMAIN:?Set API_DOMAIN in deploy/.env}
       AUTH_JWKS_URL: https://${API_DOMAIN}/api/auth/.well-known/jwks.json
       ADMIN_PIN_PEPPER: ${ADMIN_PIN_PEPPER:?Set ADMIN_PIN_PEPPER in deploy/.env}
-      ADMIN_ALLOWED_ORIGINS: https://${SITE_DOMAIN:?Set SITE_DOMAIN in deploy/.env}
+      ADMIN_ALLOWED_ORIGINS: ${SITE_ORIGINS:?Set SITE_ORIGINS in deploy/.env}
       MIGRATE_BEFORE_BUILD: "false"
       ALLOW_PRODUCTION_MIGRATIONS: "true"
       ALLOW_WORLD_RESET: "false"
@@ -113,7 +113,7 @@ services:
       AUTH_TOKEN_PEPPER: ${AUTH_TOKEN_PEPPER:?Set AUTH_TOKEN_PEPPER in deploy/.env}
       RESEND_API_KEY: ${RESEND_API_KEY:?Set RESEND_API_KEY in deploy/.env}
       EMAIL_FROM: ${EMAIL_FROM:?Set EMAIL_FROM in deploy/.env}
-      APP_ALLOWED_ORIGINS: https://${SITE_DOMAIN}
+      APP_ALLOWED_ORIGINS: ${SITE_ORIGINS:?Set SITE_ORIGINS in deploy/.env}
       TRUST_PROXY_HOPS: "1"
     depends_on:
       backend:
@@ -149,7 +149,7 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgres://simsoccer:${POSTGRES_PASSWORD}@postgres:5432/simsoccer
       SETTLEMENT_PORT: "8091"
-      SETTLEMENT_ALLOWED_ORIGINS: https://${SITE_DOMAIN}
+      SETTLEMENT_ALLOWED_ORIGINS: ${SITE_ORIGINS:?Set SITE_ORIGINS in deploy/.env}
     depends_on:
       backend:
         condition: service_healthy
@@ -222,6 +222,9 @@ services:
       SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in deploy/.env}
       API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in deploy/.env}
       ORIGIN_DOMAIN: ${ORIGIN_DOMAIN:?Set ORIGIN_DOMAIN in deploy/.env}
+      LEGACY_SITE_DOMAIN: ${LEGACY_SITE_DOMAIN:?Set LEGACY_SITE_DOMAIN in deploy/.env}
+      LEGACY_API_DOMAIN: ${LEGACY_API_DOMAIN:?Set LEGACY_API_DOMAIN in deploy/.env}
+      LEGACY_ORIGIN_DOMAIN: ${LEGACY_ORIGIN_DOMAIN:?Set LEGACY_ORIGIN_DOMAIN in deploy/.env}
     ports:
       - "80:80"
       - "443:443"
