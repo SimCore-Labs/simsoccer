@@ -106,10 +106,28 @@ protections and AWS's managed security response headers policy.
 After the new distribution is deployed, create CNAME records for
 `simsoccer.muizdev.xyz` and `api.simsoccer.muizdev.xyz`, both pointing to its
 `*.cloudfront.net` domain name. Keep the existing `uselog.xyz` aliases pointed
-at their current distribution. Keep both origin A records pointed at the host's
-Elastic IP. The DNS-01 origin certificate expires every 90 days; add each
-renewal TXT challenge before resuming Certbot, then reload Caddy so it uses the
-renewed certificate.
+at their current distribution. Keep `origin.simsoccer.muizdev.xyz` pointed at
+the host's Elastic IP. The DNS-01 origin certificate expires every 90 days;
+add each renewal TXT challenge when Certbot requests it. On the production
+host, the enabled `certbot.timer` uses `/usr/local/sbin/certbot-dns-wait` to
+write the current TXT name and value to
+`/var/lib/letsencrypt/simsoccer-origin-challenge.txt` and wait until public
+resolvers can see it. Certbot then renews the certificate and runs its
+configured `renew_hook` to restart Caddy.
+
+## Verified temporary-domain deployment
+
+As of 2026-12-09, CloudFront distribution `EW2FWZLUM3XZE` is deployed at
+`d27264f8ctfoit.cloudfront.net`. The `simsoccer` and `api.simsoccer` CNAMEs
+point to that target. `origin.simsoccer` remains an A record to
+`16.16.22.41`; no root-domain or `uselog.xyz` records were changed. The viewer
+certificate for the site and API names and the DNS-validated origin certificate
+are issued; the origin certificate is valid through 2027-03-09.
+
+The site and API hostnames return valid HTTPS responses. The deployed world API
+currently reports `WAITING_FOR_SEASON` with the exact degraded reason
+`No active leagues found in PostgreSQL.` Domain routing is working, but no
+league or season was seeded as part of this domain migration.
 
 ## Configure without putting secrets in Git or chat
 
